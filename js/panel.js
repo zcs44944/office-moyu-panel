@@ -200,6 +200,7 @@
         '<div class="sd-row"><span>显示水印</span><label class="m-switch"><input type="checkbox" id="set-wm"' + (s.watermark ? ' checked' : '') + '/><span></span></label></div>' +
         '<label class="m-label">水印文字</label><input class="m-input" id="set-wmtext" style="width:100%" value="' + esc(s.watermarkText) + '" />' +
         '<div class="sd-row"><span>游戏音效（默认关闭）</span><label class="m-switch"><input type="checkbox" id="set-sound"' + (s.sound ? ' checked' : '') + '/><span></span></label></div>' +
+        '<div class="sd-row"><span>模拟导出后自动打开工作台</span><label class="m-switch"><input type="checkbox" id="set-exportauto"' + (s.exportAutoOpen !== false ? ' checked' : '') + '/><span></span></label></div>' +
         '<label class="m-label">日志滚动间隔（毫秒，控制台外壳）</label><input class="m-input" type="number" min="250" max="5000" step="50" id="set-logspeed" value="' + s.logSpeed + '" style="width:100%" />' +
         '<label class="m-label">工作台不透明度：<b id="set-op-val">' + Math.round(s.opacity * 100) + '%</b></label>' +
         '<input type="range" id="set-opacity" min="0.65" max="1" step="0.05" value="' + s.opacity + '" style="width:100%" />' +
@@ -227,6 +228,7 @@
     bind('set-wm', 'change', function (e) { s.watermark = e.target.checked; M.save(); M.mountMask(s.mask); renderNav(); });
     bind('set-wmtext', 'change', function (e) { s.watermarkText = e.target.value.trim(); M.save(); M.mountMask(s.mask); });
     bind('set-sound', 'change', function (e) { s.sound = e.target.checked; M.save(); });
+    bind('set-exportauto', 'change', function (e) { s.exportAutoOpen = e.target.checked; M.save(); });
     bind('set-logspeed', 'change', function (e) { s.logSpeed = M.util.clamp(+e.target.value || 750, 250, 5000); M.save(); M.mountMask(s.mask); });
     bind('set-opacity', 'input', function (e) {
       s.opacity = +e.target.value; panel.style.opacity = s.opacity;
@@ -309,6 +311,7 @@
   }
   function togglePanel() { if (isPanelOpen()) closePanel(); else openPanel(); }
   function escape() {
+    if (M.cancelFakeExport) M.cancelFakeExport();
     if (!state.open && !state.minimized && drawer.classList.contains('hidden')) return;
     closePanel();
   }

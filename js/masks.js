@@ -11,6 +11,7 @@
   function destroy() {
     timers.forEach(clearInterval); timers = [];
     cleanups.forEach(function (f) { try { f(); } catch (e) {} }); cleanups = [];
+    cancelFakeExport();
     currentMask = null;
   }
   function stealthBtn() {
@@ -29,7 +30,60 @@
     root.querySelectorAll('[data-open-moyu]').forEach(function (b) {
       addListener(b, 'click', function () { M.openPanel(); });
     });
+    root.querySelectorAll('[data-fe-export]').forEach(function (b) {
+      addListener(b, 'click', function () {
+        M.fakeExport({ filename: b.dataset.feName || '业务报表导出.xlsx' });
+      });
+    });
   }
+
+  /* 模拟「导出报表」进度弹窗：走完顺势呼出工作台 */
+  var exportTimer = null, exportEl = null;
+  function cancelFakeExport() {
+    if (exportTimer) { clearInterval(exportTimer); exportTimer = null; }
+    if (exportEl) { exportEl.remove(); exportEl = null; }
+  }
+  function fakeExport(opts) {
+    cancelFakeExport();
+    opts = opts || {};
+    var filename = opts.filename || '2026年度经营数据分析表.xlsx';
+    var pages = M.util.rand(6, 18), pct = 0;
+    var root = document.getElementById('mask-root');
+    var el = document.createElement('div');
+    el.className = 'fe-mask';
+    el.innerHTML =
+      '<div class="fe-dialog">' +
+        '<div class="fe-head"><span>📤 导出进度</span><span style="font-size:14px;color:#94a3b8">✕</span></div>' +
+        '<div class="fe-body">' +
+          '<div class="fe-file">文件：' + esc(filename) + '</div>' +
+          '<div class="fe-bar"><i></i></div>' +
+          '<div class="fe-meta"><span class="fe-phase">正在准备数据…</span><b class="fe-pct">0%</b></div>' +
+        '</div>' +
+        '<div class="fe-foot"><button class="m-btn sm" data-fe-cancel>取消</button></div>' +
+      '</div>';
+    root.appendChild(el);
+    exportEl = el;
+    function paint() {
+      var phase = pct < 12 ? '正在连接数据源…' : pct < 28 ? '正在校验业务口径…' :
+        pct < 82 ? ('正在生成工作表 ' + Math.min(pages, Math.ceil(pct / 82 * pages)) + ' / ' + pages + ' 页…') :
+        pct < 95 ? '正在应用格式与水印…' : '即将完成…';
+      el.querySelector('.fe-bar i').style.width = pct + '%';
+      el.querySelector('.fe-phase').textContent = phase;
+      el.querySelector('.fe-pct').textContent = pct + '%';
+    }
+    paint();
+    exportTimer = setInterval(function () {
+      pct = Math.min(100, pct + M.util.rand(4, 11));
+      paint();
+      if (pct >= 100) {
+        cancelFakeExport();
+        if (M.store.exportAutoOpen !== false) setTimeout(function () { M.openPanel(); }, 260);
+      }
+    }, 190);
+    el.querySelector('[data-fe-cancel]').addEventListener('click', cancelFakeExport);
+  }
+  M.fakeExport = fakeExport;
+  M.cancelFakeExport = cancelFakeExport;
   function nowTime() {
     var d = new Date();
     return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
@@ -82,6 +136,7 @@
           '<div class="ex-ribbon-group"><span class="ex-ribbon-btn"><i>📋</i>粘贴</span><span class="ex-ribbon-btn"><i>✂</i>剪切</span><span class="ex-ribbon-btn"><i>🖌</i>格式刷</span></div>' +
           '<div class="ex-ribbon-group"><span class="ex-ribbon-btn"><i>𝐁</i>加粗</span><span class="ex-ribbon-btn"><i>𝐈</i>倾斜</span><span class="ex-ribbon-btn"><i>💰</i>货币</span><span class="ex-ribbon-btn"><i>%</i>百分比</span><span class="ex-ribbon-btn"><i>≦</i>条件格式</span></div>' +
           '<div class="ex-ribbon-group"><span class="ex-ribbon-btn"><i>∑</i>自动求和</span><span class="ex-ribbon-btn"><i>📊</i>插入图表</span><span class="ex-ribbon-btn"><i>🔍</i>查找</span><span class="ex-ribbon-btn"><i>▦</i>筛选</span></div>' +
+          '<div class="ex-ribbon-group" style="margin-left:auto"><span class="ex-ribbon-btn" data-fe-export data-fe-name="2026年度经营数据分析表.xlsx" title="导出报表"><i>📤</i>导出报表</span></div>' +
         '</div>' +
         '<div class="ex-formula"><div class="ex-namebox" id="ex-namebox">A1</div><span class="ex-fx">fx</span><input class="ex-formula-input" id="ex-formulainput" placeholder="输入值或公式（输入 MOYU 回车可打开工作台）" /></div>' +
         '<div class="ex-grid-wrap" id="ex-gridwrap"></div>' +
@@ -341,7 +396,7 @@ npm run dev
           '<div class="wd-ribbon-group"><div class="wd-ribbon-row"><b>粘贴</b><b>剪切</b><b>复制</b></div><div style="text-align:center">剪贴板</div></div>' +
           '<div class="wd-ribbon-group"><div class="wd-ribbon-row"><b>正文</b><b>标题 1</b><b>标题 2</b><b>𝐁</b><b>𝐈</b><b>𝐔</b></div><div style="text-align:center">字体与段落</div></div>' +
           '<div class="wd-ribbon-group"><div class="wd-ribbon-row"><b>☰ 项目符号</b><b>① 编号</b><b>▦ 表格</b><b>📎 附件</b></div><div style="text-align:center">插入</div></div>' +
-          '<div class="wd-ribbon-group"><div class="wd-ribbon-row"><b>审阅</b><b>修订</b><b>比较</b><b>导出 PDF</b></div><div style="text-align:center">审阅与共享</div></div>' +
+          '<div class="wd-ribbon-group"><div class="wd-ribbon-row"><b>审阅</b><b>修订</b><b>比较</b><b data-fe-export data-fe-name="2026Q4_业务中台需求规格说明书_v3.2.pdf">导出 PDF</b></div><div style="text-align:center">审阅与共享</div></div>' +
         '</div>' +
         '<div class="wd-main">' +
           '<div class="wd-nav"><h4>导航窗格</h4><a class="active" href="#w1">1. 项目概述</a><a href="#w2">2. 业务目标与范围</a><a href="#w3">3. 功能需求</a><a href="#w4">4. 数据口径说明</a><a href="#w5">5. 里程碑与排期</a><a href="#w6">6. 风险与依赖</a></div>' +
@@ -467,7 +522,7 @@ npm run dev
           '<div class="db-content">' +
             '<div class="db-editor-bar"><span class="m-tag">SQL 编辑器</span><button class="m-btn primary sm" id="db-run">▶ 执行 (Ctrl+Enter)</button><button class="m-btn sm" id="db-explain">解释执行计划</button><span style="margin-left:auto;font-size:11px;color:#94a3b8">只读事务</span></div>' +
             '<textarea class="db-sql" id="db-sql" spellcheck="false">SELECT id, order_no, unit_code, amount, status, created_at\nFROM t_order\nWHERE created_at >= \'2026-10-01\'\nORDER BY created_at DESC\nLIMIT 50;</textarea>' +
-            '<div class="db-result-head"><span id="db-resinfo">结果集</span><span style="margin-left:auto">导出结果 ▾</span></div>' +
+            '<div class="db-result-head"><span id="db-resinfo">结果集</span><span style="margin-left:auto;cursor:pointer" data-fe-export data-fe-name="report_db_query_result.csv">导出结果 ▾</span></div>' +
             '<div class="db-result-wrap" id="db-result"></div>' +
           '</div>' +
         '</div>' +
@@ -545,7 +600,7 @@ npm run dev
     root.innerHTML =
       '<div class="mask-shell m-dash">' +
         '<div class="ds-top"><h3>📊 经营分析驾驶舱</h3><span class="m-tag">数据截至 ' + stamp().slice(0, 10) + ' 08:00</span>' +
-          '<div class="filters"><span>统计周期</span><span id="ds-periods"></span><button class="m-btn sm" id="ds-export">导出报表</button></div></div>' +
+          '<div class="filters"><span>统计周期</span><span id="ds-periods"></span><button class="m-btn sm" id="ds-export" data-fe-export data-fe-name="经营分析驾驶舱_明细报表.xlsx">导出报表</button></div></div>' +
         '<div class="ds-body">' +
           '<div class="ds-kpis" id="ds-kpis"></div>' +
           '<div class="ds-charts"><div class="ds-card"><h4>经营收入走势（近 10 周）</h4><svg id="ds-line" viewBox="0 0 600 190"></svg></div>' +
@@ -589,9 +644,6 @@ npm run dev
       }).join(' ');
       root.querySelectorAll('[data-p]').forEach(function (b) {
         addListener(b, 'click', function () { active = b.dataset.p; draw(); });
-      });
-      addListener(root.querySelector('#ds-export'), 'click', function () {
-        M.util.toast('报表导出任务已提交（模拟）');
       });
     }
     draw();
