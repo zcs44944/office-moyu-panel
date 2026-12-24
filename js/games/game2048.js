@@ -68,8 +68,10 @@
           });
           grid.appendChild(o);
         }
+        ctx.save('2048:save', { board: board, score: score, won: won, over: over });
       }
       function reset() {
+        ctx.remove('2048:save');
         board = empty(); score = 0; undoState = null; won = false; over = false;
         addRandom(board); addRandom(board); render();
       }
@@ -119,7 +121,11 @@
         if (!undoState) return;
         board = undoState.b; score = undoState.score; undoState = null; over = false; won = false; render();
       });
-      reset();
+      var saved = ctx.load('2048:save', null);
+      if (saved && saved.board && saved.board.length === N && !saved.over) {
+        board = saved.board; score = saved.score || 0; won = !!saved.won; over = false;
+        render();
+      } else reset();
       return function () {
         document.removeEventListener('keydown', onKey);
         grid.removeEventListener('touchstart', onTouchStart);

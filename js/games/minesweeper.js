@@ -41,6 +41,17 @@
       sh.board.style.maxWidth = '100%';
 
       function bestKey() { return 'minesweeper:best:' + level; }
+      function saveKey() { return 'minesweeper:save:' + level; }
+      function saveState() {
+        ctx.save(saveKey(), { cells: cells, started: started, over: over, win: win, flags: flags, opened: opened, seconds: seconds });
+      }
+      function startTimer() {
+        timer = setInterval(function () {
+          seconds++;
+          var el = sh.hud.querySelector('[data-time]'); if (el) el.textContent = ctx.fmtTime(seconds);
+          if (seconds % 5 === 0) saveState();
+        }, 1000);
+      }
       function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
       function draw() {
         var grid = document.createElement('div');
@@ -62,9 +73,11 @@
         sh.hud.querySelector('[data-mines]').textContent = Math.max(0, cfg.mines - flags);
         sh.hud.querySelector('[data-time]').textContent = ctx.fmtTime(seconds);
         sh.hud.querySelector('#ms-reset').textContent = win ? '😎' : over ? '😵' : '🙂';
+        saveState();
       }
       function reset() {
-        stopTimer(); started = false; over = false; win = false; flags = 0; opened = 0; seconds = 0;
+        stopTimer(); ctx.remove(saveKey());
+        started = false; over = false; win = false; flags = 0; opened = 0; seconds = 0;
         cells = [];
         for (var r = 0; r < cfg.rows; r++) {
           cells[r] = [];
@@ -90,8 +103,7 @@
         var cell = cells[r][c];
         if (cell.open || cell.flag) return;
         if (!started) {
-          started = true; plant(r, c);
-          timer = setInterval(function () { seconds++; var el = sh.hud.querySelector('[data-time]'); if (el) el.textContent = ctx.fmtTime(seconds); }, 1000);
+          started = true; plant(r, c); startTimer();
         }
         if (cell.mine) {
           cell.boom = true; over = true; stopTimer(); ctx.audio.fail();
@@ -126,11 +138,22 @@
         if (f !== cell.n) return;
         ns.forEach(function (p) { if (!cells[p[0]][p[1]].flag) openCell(p[0], p[1]); });
       }
+      function tryRestore() {
+        stopTimer();
+        var saved = ctx.load(saveKey(), null);
+        if (saved && saved.cells && saved.cells.length === cfg.rows && !(saved.over && !saved.win)) {
+          cells = saved.cells; started = !!saved.started; over = !!saved.over; win = !!saved.win;
+          flags = saved.flags || 0; opened = saved.opened || 0; seconds = saved.seconds || 0;
+          if (started && !over) startTimer();
+          draw(); return true;
+        }
+        return false;
+      }
       sh.hud.querySelectorAll('[data-level]').forEach(function (b) {
         b.addEventListener('click', function () {
           level = b.dataset.level; cfg = LEVELS[level];
           sh.hud.querySelectorAll('[data-level]').forEach(function (x) { x.classList.toggle('primary', x === b); });
-          reset();
+          if (!tryRestore()) reset();
         });
       });
       sh.hud.querySelector('[data-level="beginner"]').classList.add('primary');
@@ -150,7 +173,7 @@
         if (cell.open) return;
         cell.flag = !cell.flag; flags += cell.flag ? 1 : -1; ctx.audio.pop(); draw();
       });
-      reset();
+      if (!tryRestore()) reset();
       return stopTimer;
     }
   });
