@@ -241,7 +241,6 @@
     M.store.mask = id; M.save();
     M.mountMask(id);
     renderNav();
-    M.util.toast('已切换伪装：' + M.masks[id].name);
   }
 
   /* ===== 面板显隐与保命 ===== */
@@ -277,7 +276,6 @@
   function escape() {
     if (!state.open && !state.minimized && drawer.classList.contains('hidden')) return;
     closePanel();
-    M.util.toast('已切回伪装界面 · ' + (M.store.customTitle || M.masks[M.getCurrentMask()].title));
   }
   M.openPanel = openPanel;
   M.closePanel = closePanel;
