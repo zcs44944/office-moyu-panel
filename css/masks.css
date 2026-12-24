@@ -164,6 +164,41 @@
 .db-status { height: 22px; background: #eef2f6; border-top: 1px solid #dfe3e8; display: flex; align-items: center; gap: 14px; padding: 0 10px; font-size: 11px; color: #64748b; flex-shrink: 0; }
 .db-status .right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 
+/* ---------- 7. 邮件客户端（Outlook 风格） ---------- */
+.m-mail { display: flex; flex-direction: column; background: #fff; color: #1f2937; }
+.ml-titlebar { height: 34px; background: #185abd; color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 14px; font-size: 12.5px; flex-shrink: 0; }
+.ml-search { margin-left: auto; background: rgba(255,255,255,.18); border-radius: 4px; padding: 3px 10px; width: 220px; font-size: 11.5px; color: #e0e7ff; }
+.ml-ribbon { height: 56px; background: #fafafa; border-bottom: 1px solid #dfe3e8; display: flex; align-items: center; gap: 8px; padding: 0 14px; flex-shrink: 0; }
+.ml-tool { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 10px; border-radius: 4px; font-size: 10.5px; color: #475569; cursor: pointer; }
+.ml-tool:hover { background: #eef2f7; }
+.ml-tool i { font-style: normal; font-size: 15px; }
+.ml-tool.primary { background: #185abd; color: #fff; }
+.ml-main { flex: 1; display: flex; min-height: 0; }
+.ml-folders { width: 178px; background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 12px 8px; flex-shrink: 0; overflow: auto; }
+.ml-account { font-size: 12px; font-weight: 700; padding: 0 10px 10px; color: #1e293b; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px; }
+.ml-folder { padding: 6px 10px; border-radius: 4px; font-size: 12.5px; color: #475569; cursor: pointer; display: flex; justify-content: space-between; }
+.ml-folder:hover { background: #eef2f7; }
+.ml-folder.active { background: #e0ecff; color: #185abd; font-weight: 600; }
+.ml-list { width: 332px; border-right: 1px solid #e2e8f0; overflow: auto; flex-shrink: 0; background: #fff; }
+.ml-list-head { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 600; color: #334155; position: sticky; top: 0; background: #fff; z-index: 1; }
+.ml-item { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+.ml-item:hover { background: #f8fafc; }
+.ml-item.active { background: #eff6ff; border-left: 3px solid #185abd; padding-left: 9px; }
+.ml-item .r1 { display: flex; justify-content: space-between; font-size: 12px; }
+.ml-item .r1 b { font-weight: 600; }
+.ml-item .r1 span { color: #94a3b8; font-size: 11px; }
+.ml-item .sub { font-size: 12px; color: #334155; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-item .prev { font-size: 11px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ml-item.unread .sub { font-weight: 700; }
+.ml-read { flex: 1; overflow: auto; padding: 22px 28px; min-width: 0; }
+.ml-read h2 { margin: 0 0 14px; font-size: 18px; color: #111827; }
+.ml-meta { border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; font-size: 12px; color: #64748b; line-height: 1.8; }
+.ml-body { font-size: 13.5px; line-height: 1.95; color: #1f2937; outline: none; min-height: 220px; }
+.ml-body p { margin: 0 0 12px; }
+.ml-compose input { display: block; width: 100%; border: none; border-bottom: 1px solid #e2e8f0; padding: 8px 0; margin-bottom: 10px; font-size: 13px; outline: none; }
+.ml-status { height: 22px; background: #f3f3f3; border-top: 1px solid #dfe3e8; display: flex; align-items: center; gap: 14px; padding: 0 10px; font-size: 11px; color: #666; flex-shrink: 0; }
+.ml-status .right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+
 /* ---------- 6. BI 数据看板 ---------- */
 .m-dash { display: flex; flex-direction: column; background: #f1f5f9; color: #1e293b; }
 .ds-top { height: 48px; background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 18px; padding: 0 22px; flex-shrink: 0; }

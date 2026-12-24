@@ -130,7 +130,7 @@
     var colLetters = 'ABCDEFGHIJKLMN'.split('');
     root.innerHTML =
       '<div class="mask-shell m-excel">' +
-        '<div class="ex-titlebar"><span class="ex-logo">X</span><span class="ex-file" id="ex-filename">2026年度经营数据分析表.xlsx</span><span class="ex-right">自动保存 · 已同步至 OneDrive · 兼容模式</span></div>' +
+        '<div class="ex-titlebar"><span class="ex-logo">X</span><span class="ex-file" id="ex-filename">2026年度经营数据分析表.xlsx</span><span class="ex-right"><span id="ex-save">自动保存于 ' + nowTime() + '</span> · 已同步至 OneDrive · 兼容模式</span></div>' +
         '<div class="ex-ribbon-tabs"><div class="active">文件</div><div>开始</div><div>插入</div><div>页面布局</div><div>公式</div><div>数据</div><div>审阅</div><div>视图</div></div>' +
         '<div class="ex-ribbon">' +
           '<div class="ex-ribbon-group"><span class="ex-ribbon-btn"><i>📋</i>粘贴</span><span class="ex-ribbon-btn"><i>✂</i>剪切</span><span class="ex-ribbon-btn"><i>🖌</i>格式刷</span></div>' +
@@ -206,6 +206,7 @@
       if (namebox.textContent.trim().toUpperCase() === 'MOYU') M.openPanel();
     });
     draw();
+    addTimer(function () { var el = root.querySelector('#ex-save'); if (el) el.textContent = '自动保存于 ' + nowTime(); }, 30000);
     return function () {};
   }
 
@@ -391,7 +392,7 @@ npm run dev
   function renderWord(root) {
     root.innerHTML =
       '<div class="mask-shell m-word">' +
-        '<div class="wd-titlebar"><span style="font-weight:800">W</span><span>2026Q4_业务中台需求规格说明书_v3.2.docx — 已保存</span><span class="right">共享 · 批注 2 · 修订：关闭</span></div>' +
+        '<div class="wd-titlebar"><span style="font-weight:800">W</span><span id="wd-save">2026Q4_业务中台需求规格说明书_v3.2.docx — 已保存 ' + nowTime() + '</span><span class="right">共享 · 批注 2 · 修订：关闭</span></div>' +
         '<div class="wd-ribbon">' +
           '<div class="wd-ribbon-group"><div class="wd-ribbon-row"><b>粘贴</b><b>剪切</b><b>复制</b></div><div style="text-align:center">剪贴板</div></div>' +
           '<div class="wd-ribbon-group"><div class="wd-ribbon-row"><b>正文</b><b>标题 1</b><b>标题 2</b><b>𝐁</b><b>𝐈</b><b>𝐔</b></div><div style="text-align:center">字体与段落</div></div>' +
@@ -438,6 +439,7 @@ npm run dev
         if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
+    addTimer(function () { var el = root.querySelector('#wd-save'); if (el) el.textContent = '2026Q4_业务中台需求规格说明书_v3.2.docx — 已保存 ' + nowTime(); }, 30000);
     return function () {};
   }
 
@@ -607,7 +609,7 @@ npm run dev
           '<div class="ds-card"><h4>各业务单元对比</h4><svg id="ds-bar" viewBox="0 0 260 190"></svg></div></div>' +
           '<div class="ds-card"><h4>明细数据预览</h4><table class="ds-table" id="ds-table"></table></div>' +
         '</div>' +
-        '<div class="ds-status"><span>数据源：report_db · 最近刷新 ' + nowTime() + '</span><span>口径：合并报表</span><span class="right">行级权限：华东大区　│　' + stealthBtn() + '</span></div>' +
+        '<div class="ds-status"><span>数据源：report_db · 最近刷新 <b id="ds-refresh">' + nowTime() + '</b></span><span>口径：合并报表</span><span class="right">行级权限：华东大区　│　' + stealthBtn() + '</span></div>' +
       '</div>' + watermark();
     function draw() {
       var d = periods[active];
@@ -647,10 +649,125 @@ npm run dev
       });
     }
     draw();
+    addTimer(function () { var el = root.querySelector('#ds-refresh'); if (el) el.textContent = nowTime(); }, 30000);
+    return function () {};
+  }
+
+  /* ============ 7. 邮件客户端（Outlook 风格） ============ */
+  var MAILS = [
+    { from: '林晓雯 <lin.xiaowen@corp.com>', to: '我', time: '09:42', subject: '【周报】经营分析部第 50 周工作汇总', unread: true, folder: 'inbox',
+      body: '各位好：\n\n附件为经营分析部第 50 周工作汇总，本周重点完成以下事项：\n1. 完成 Q4 各业务单元收入与回款口径核对，差异已收敛至 0.3% 以内；\n2. 季度经营看板 V2.4 上线试运行，报表平均生成耗时由 18.6s 降至 4.2s；\n3. 配合财务部完成年度预算执行进度复核。\n\n下周一 10:00 召开季度复盘会，请提前准备各自模块材料。\n\n林晓雯\n经营分析部' },
+    { from: '财务共享中心 <finance@corp.com>', to: '我', time: '09:15', subject: '关于 Q4 预算调整审批流程的通知', unread: true, folder: 'inbox',
+      body: '您好：\n\n根据年度预算管理要求，Q4 预算调整申请请于本周五 17:00 前在 OA 系统提交，并经部门负责人与财务 BP 双签。逾期将并入次年预算统筹。\n\n审批链路：申请人 → 部门负责人 → 财务 BP → 分管副总\n\n如有疑问请联系分机 8021。\n\n财务共享中心' },
+    { from: '张伟 <zhang.wei@corp.com>', to: '我', time: '昨天', subject: 'Re: 华东大区 12 月回款明细核对', unread: false, folder: 'inbox',
+      body: '收到，已按你给的口径重新导出。\n\n华东大区 12 月回款合计 1,284.6 万元，其中预收账款 96.2 万元已单独标注，未计入本月回款率。明细见附件第二个工作表。\n\n麻烦复核后回复确认，谢谢！\n\n张伟' },
+    { from: '会议邀请 <calendar@corp.com>', to: '我', time: '昨天', subject: '会议邀请：2026Q4 经营复盘会（周三 10:00）', unread: false, folder: 'inbox',
+      body: '会议主题：2026Q4 经营复盘与次年目标拆解\n时间：本周三 10:00 - 11:30\n地点：3 楼第二会议室 / 腾讯会议 842-661-290\n参会人：经营分析部、财务部、各业务单元负责人\n\n议程：\n10:00-10:20  Q4 经营指标回顾\n10:20-10:50  重点偏差归因分析\n10:50-11:30  次年目标与资源排布\n\n请提前 5 分钟入会。' },
+    { from: '法务部 <legal@corp.com>', to: '我', time: '周一', subject: '供应商年度框架协议用印确认', unread: false, folder: 'inbox',
+      body: '您好：\n\n与「华创信息技术有限公司」的 2027 年度框架协议已完成法务审核，条款无重大风险，现进入用印流程。\n\n合同编号：HT-2026-1284\n用印类型：公章 + 法人章\n请确认附件中第 7.2 条结算周期表述与业务约定一致后回复。\n\n法务合规部' },
+    { from: 'IT 运维 <ops@corp.com>', to: '全体同事', time: '周一', subject: '【系统维护】报表平台周六 22:00-23:30 升级通知', unread: false, folder: 'inbox',
+      body: '各位同事：\n\n报表平台将于本周六 22:00 - 23:30 进行数据库索引优化与版本升级，期间看板与导出功能可能短暂不可用，OA 与邮件不受影响。\n\n升级后若遇缓存异常，请强制刷新页面（Ctrl+F5）。\n\nIT 运维部' },
+    { from: '我', to: '陈静 <chen.jing@corp.com>', time: '上周五', subject: '12 月经营分析材料初稿', unread: false, folder: 'sent',
+      body: '陈静你好：\n\n12 月经营分析材料初稿已整理完毕，包含各业务单元达成率、同比与毛利结构三部分，详见附件。\n\n如有需要补充的维度请随时告诉我，我周一下午前修订。\n\n谢谢！' },
+    { from: '我', to: '张伟', time: '草稿', subject: 'Q1 数据口径确认', unread: false, folder: 'draft',
+      body: '张伟：\n\n关于明年 Q1 回款率统计口径，想再确认一下是否沿用自然月归集……（待补充）' }
+  ];
+  function renderMail(root) {
+    var folder = 'inbox', active = 0, composing = false;
+    root.innerHTML =
+      '<div class="mask-shell m-mail">' +
+        '<div class="ml-titlebar"><span style="font-weight:800">✉</span><span>收件箱 — Outlook</span>' +
+          '<span class="ml-search">🔍 搜索邮件和联系人</span><span style="opacity:.9;font-size:11px">zcs44944 · 已登录</span></div>' +
+        '<div class="ml-ribbon">' +
+          '<div class="ml-tool primary" id="ml-new"><i>✉</i>新建邮件</div>' +
+          '<div class="ml-tool" id="ml-reply"><i>↩</i>回复</div>' +
+          '<div class="ml-tool" id="ml-forward"><i>↪</i>转发</div>' +
+          '<div class="ml-tool" id="ml-export" data-fe-export data-fe-name="邮件列表_2026Q4.eml"><i>📤</i>导出</div>' +
+          '<div class="ml-tool"><i>🗑</i>删除</div><div class="ml-tool"><i>📁</i>归档</div>' +
+          '<div class="ml-tool"><i>⭐</i>标记</div><div class="ml-tool"><i>🏷</i>分类</div>' +
+        '</div>' +
+        '<div class="ml-main">' +
+          '<div class="ml-folders"><div class="ml-account">📧 work@corp.com</div><div id="ml-folders"></div></div>' +
+          '<div class="ml-list"><div class="ml-list-head" id="ml-listhead">收件箱</div><div id="ml-list"></div></div>' +
+          '<div class="ml-read" id="ml-read"></div>' +
+        '</div>' +
+        '<div class="ml-status"><span>已同步 <b id="ml-sync">' + nowTime() + '</b></span><span>连接安全 · TLS 1.3</span>' +
+          '<span class="right">磁盘配额 2.4 GB / 50 GB　│　' + stealthBtn() + '</span></div>' +
+      '</div>' + watermark();
+    var FOLDERS = [
+      { id: 'inbox', name: '收件箱', icon: '📥' }, { id: 'draft', name: '草稿箱', icon: '📝' },
+      { id: 'sent', name: '已发送', icon: '📤' }, { id: 'deleted', name: '已删除', icon: '🗑' }
+    ];
+    function visible() { return MAILS.filter(function (m, i) { return m.folder === folder || (folder === 'deleted' && i === 99); }); }
+    function drawFolders() {
+      root.querySelector('#ml-folders').innerHTML = FOLDERS.map(function (f) {
+        var n = MAILS.filter(function (m) { return m.folder === f.id; }).length;
+        return '<div class="ml-folder' + (f.id === folder ? ' active' : '') + '" data-f="' + f.id + '">' +
+          '<span>' + f.icon + ' ' + f.name + '</span>' + (n ? '<span>' + n + '</span>' : '') + '</div>';
+      }).join('');
+      root.querySelectorAll('[data-f]').forEach(function (el) {
+        addListener(el, 'click', function () { folder = el.dataset.f; composing = false; active = 0; drawFolders(); drawList(); drawRead(); });
+      });
+    }
+    function drawList() {
+      var list = visible();
+      root.querySelector('#ml-listhead').textContent = FOLDERS.find(function (f) { return f.id === folder; }).name + '（' + list.length + '）';
+      root.querySelector('#ml-list').innerHTML = list.map(function (m, i) {
+        return '<div class="ml-item' + (m.unread ? ' unread' : '') + (i === active && !composing ? ' active' : '') + '" data-i="' + i + '">' +
+          '<div class="r1"><b>' + esc(m.from.split(' <')[0]) + '</b><span>' + esc(m.time) + '</span></div>' +
+          '<div class="sub">' + esc(m.subject) + '</div>' +
+          '<div class="prev">' + esc(m.body.replace(/\n/g, ' ').slice(0, 46)) + '…</div></div>';
+      }).join('') || '<div class="m-hint" style="padding:16px">此文件夹为空</div>';
+      root.querySelectorAll('[data-i]').forEach(function (el) {
+        addListener(el, 'click', function () {
+          active = +el.dataset.i; composing = false;
+          var m = visible()[active]; if (m) m.unread = false;
+          drawList(); drawRead();
+        });
+      });
+    }
+    function drawRead() {
+      var box = root.querySelector('#ml-read');
+      if (composing) {
+        box.innerHTML = '<div class="ml-compose"><h2>新邮件</h2>' +
+          '<input id="ml-to" placeholder="收件人：" /><input id="ml-sub" placeholder="主题：" />' +
+          '<div class="m-row" style="margin-bottom:12px"><button class="m-btn primary sm" id="ml-send">发送</button>' +
+          '<button class="m-btn sm" id="ml-discard">放弃</button></div>' +
+          '<div class="ml-body" contenteditable="true" spellcheck="false" id="ml-compose-body"><p>您好：</p><p><br></p><p>此致<br>敬礼</p></div></div>';
+        addListener(box.querySelector('#ml-send'), 'click', function () {
+          var to = box.querySelector('#ml-to').value.trim() || '收件人';
+          var sub = box.querySelector('#ml-sub').value.trim() || '（无主题）';
+          MAILS.unshift({ from: '我', to: to, time: '刚刚', subject: sub, unread: false, folder: 'sent', body: box.querySelector('#ml-compose-body').innerText });
+          composing = false; folder = 'sent'; active = 0; drawFolders(); drawList(); drawRead();
+        });
+        addListener(box.querySelector('#ml-discard'), 'click', function () { composing = false; drawList(); drawRead(); });
+        return;
+      }
+      var m = visible()[active];
+      if (!m) { box.innerHTML = '<div class="m-hint" style="padding:30px">选择一封邮件查看内容</div>'; return; }
+      box.innerHTML = '<h2>' + esc(m.subject) + '</h2>' +
+        '<div class="ml-meta"><div><b>' + esc(m.from) + '</b></div><div>收件人：' + esc(m.to) + '　｜　' + esc(m.time) + '</div></div>' +
+        '<div class="ml-body" contenteditable="true" spellcheck="false">' + m.body.split('\n').map(esc).join('<br>') + '</div>';
+    }
+    addListener(root.querySelector('#ml-new'), 'click', function () { composing = true; drawList(); drawRead(); });
+    addListener(root.querySelector('#ml-reply'), 'click', function () {
+      var m = visible()[active]; composing = true; drawList(); drawRead();
+      if (m) {
+        root.querySelector('#ml-to').value = m.from;
+        root.querySelector('#ml-sub').value = 'Re: ' + m.subject.replace(/^Re:\s*/, '');
+      }
+    });
+    addListener(root.querySelector('#ml-forward'), 'click', function () {
+      var m = visible()[active]; composing = true; drawList(); drawRead();
+      if (m) root.querySelector('#ml-sub').value = 'Fwd: ' + m.subject;
+    });
+    addTimer(function () { var el = root.querySelector('#ml-sync'); if (el) el.textContent = nowTime(); }, 30000);
+    drawFolders(); drawList(); drawRead();
     return function () {};
   }
 
   M.masks = {
+    mail: { id: 'mail', name: 'Outlook 邮件客户端', icon: '📧', title: '收件箱 — Outlook', desc: '商务款 · 邮件列表/文件夹可切换、正文与新建邮件可编辑', render: renderMail },
     excel: { id: 'excel', name: 'Excel 经营报表', icon: '📗', title: '2026年度经营数据分析表.xlsx', desc: '大众款 · 单元格可选中、公式栏可编辑，输入 MOYU 回车打开工作台', render: renderExcel },
     code: { id: 'code', name: 'VS Code 代码编辑器', icon: '💻', title: 'report-portal — Visual Studio Code', desc: '程序员款 · 文件树可切换、代码可编辑、终端实时滚动', render: renderCode },
     word: { id: 'word', name: 'Word 需求文档', icon: '📘', title: '2026Q4_业务中台需求规格说明书_v3.2.docx', desc: '产品/运营款 · 正文可编辑、左侧目录可跳转', render: renderWord },
