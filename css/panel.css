@@ -45,8 +45,11 @@
 .mp-subbar {
   display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid #e2e8f0;
   overflow-x: auto; flex-shrink: 0; background: #fcfdff;
+  scrollbar-width: none;
 }
+.mp-subbar::-webkit-scrollbar { display: none; }
 .mp-subbar:empty { display: none; }
+.help-page .tool-kv span { flex: 0 0 230px; color: #334155; }
 .mp-chip {
   display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px;
   border: 1px solid #e2e8f0; border-radius: 16px; background: #fff;

@@ -54,8 +54,18 @@
       sh.board.style.width = '100%';
 
       function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+      function saveKey() { return 'spider:save:' + suitCount; }
+      function startTimer() {
+        timer = setInterval(function () {
+          if (over) return;
+          seconds++;
+          var el = sh.hud.querySelector('[data-time]'); if (el) el.textContent = ctx.fmtTime(seconds);
+          if (seconds % 5 === 0) ctx.save(saveKey(), { snap: snapshot(st), seconds: seconds, over: over });
+        }, 1000);
+      }
       function newGame() {
         stopTimer(); seconds = 0; history = []; over = false;
+        ctx.remove(saveKey());
         var deck = startDeck(suitCount);
         st = { cols: [], stock: [], score: 500, moves: 0, collected: 0, deals: 5, selected: null };
         for (var c = 0; c < 10; c++) {
@@ -64,7 +74,7 @@
           st.cols.push(col);
         }
         st.stock = deck; // 50 张，分 5 组发
-        timer = setInterval(function () { if (over) return; seconds++; var el = sh.hud.querySelector('[data-time]'); if (el) el.textContent = ctx.fmtTime(seconds); }, 1000);
+        startTimer();
         render();
       }
       function flipNewTop(col) { if (col.length && !col[col.length - 1].faceUp) col[col.length - 1].faceUp = true; }
@@ -173,6 +183,7 @@
         sh.hud.querySelector('[data-time]').textContent = ctx.fmtTime(seconds);
         sh.hud.querySelector('#sp-deal').disabled = st.deals <= 0 || !st.stock.length;
         sh.hud.querySelector('#sp-undo').disabled = !history.length;
+        ctx.save(saveKey(), { snap: snapshot(st), seconds: seconds, over: over });
       }
       sh.hud.querySelectorAll('[data-suits]').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -206,7 +217,15 @@
         var card = e.target.closest('[data-idx]'); if (!card || over) return;
         autoMove(+card.dataset.col);
       });
-      newGame();
+      var saved = ctx.load(saveKey(), null);
+      if (saved && saved.snap && saved.snap.cols && saved.snap.cols.length === 10) {
+        st = { cols: [], stock: [], score: 500, moves: 0, collected: 0, deals: 5, selected: null };
+        restore(st, saved.snap);
+        seconds = saved.seconds || 0;
+        over = !!saved.over;
+        startTimer();
+        render();
+      } else newGame();
       return stopTimer;
     }
   });

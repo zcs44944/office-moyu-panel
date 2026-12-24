@@ -125,7 +125,7 @@
         '<div class="m-card">' +
           '<textarea class="m-textarea" id="tx-in" rows="9" style="width:100%" placeholder="在这里粘贴文本..."></textarea>' +
           '<div class="m-row" style="margin-top:10px">' +
-            ['去重行','排序','逆序','删除空行','去首尾空格','加行号','转大写','转小写','中文逗号转英文','统计词频'].forEach(function (op) {
+            ['去重行','排序','逆序','删除空行','去首尾空格','加行号','转大写','转小写','中文逗号转英文','统计词频'].map(function (op) {
               return '<button class="m-btn sm" data-op="' + op + '">' + op + '</button>';
             }).join('') +
           '</div>' +

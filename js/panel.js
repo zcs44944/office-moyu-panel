@@ -16,6 +16,7 @@
     { id: 'games', name: '经典游戏', icon: '🎮' },
     { id: 'tools', name: '实用工具', icon: '🧰' },
     { id: 'stats', name: '摸鱼记录', icon: '📈' },
+    { id: 'help', name: '使用帮助', icon: '❓' },
     { id: 'settings', name: '偏好设置', icon: '⚙️' }
   ];
 
@@ -105,7 +106,41 @@
     }
     subEl.innerHTML = '';
     if (state.tab === 'stats') { document.getElementById('mp-title').textContent = '📈 摸鱼记录'; renderStats(); }
+    else if (state.tab === 'help') { document.getElementById('mp-title').textContent = '❓ 使用帮助'; renderHelp(); }
     else { document.getElementById('mp-title').textContent = '⚙️ 偏好设置'; openSettings(); }
+  }
+
+  function row(k, v) { return '<div class="tool-kv"><span>' + k + '</span><b>' + v + '</b></div>'; }
+  function renderHelp() {
+    stage.innerHTML =
+      '<div class="tool-wrap help-page"><h2 class="tool-title">❓ 三步上手</h2>' +
+      '<p class="tool-desc">打开页面就是全屏办公界面，工作台默认隐藏，只有你知道怎么召唤它。</p>' +
+      '<div class="tool-grid cols-3">' +
+        '<div class="m-card"><b>① 召唤工作台</b><p class="m-hint" style="margin-top:8px">按 <b>Alt + M</b>，或点击伪装页状态栏最右侧的小圆点 <b>·</b>；Excel 名称框输入 <b>MOYU</b> 回车也可以。</p></div>' +
+        '<div class="m-card"><b>② 选游戏 / 工具</b><p class="m-hint" style="margin-top:8px">左侧选「经典游戏」或「实用工具」，顶部一排标签可切换具体项目；按 <b>Alt + 1~9</b> 能直接打开对应游戏。</p></div>' +
+        '<div class="m-card"><b>③ 一键保命</b><p class="m-hint" style="margin-top:8px">按 <b>Esc</b> 立即隐藏工作台、暂停计时与音效、切回纯伪装，并同步改写浏览器标题和图标，<b>不弹任何提示</b>。</p></div>' +
+      '</div>' +
+      '<div class="m-card" style="margin-top:12px"><b>关闭工作台 vs 一键保命（区别）</b>' +
+        row('普通关闭：Alt + M / 右上角 ✕', '只收起工作台，回到当前伪装页；适合临时看一眼文档') +
+        row('一键保命：Esc / Ctrl+Shift+M', '收起工作台 + 暂停所有游戏与计时 + 静态伪装标题与 favicon + 静默无提示') +
+        row('物理保命：鼠标极速甩到左上角', '来不及按键时，把鼠标从屏幕中间快速甩到左上角即可触发（可在设置关闭）') +
+      '</div>' +
+      '<div class="m-card" style="margin-top:12px"><b>快捷键一览</b>' +
+        row('Esc（可自定义）', '一键保命切回纯伪装') +
+        row('Ctrl + Shift + M（可自定义）', '备用保命快捷键') +
+        row('Alt + M', '召唤 / 关闭摸鱼工作台') +
+        row('Alt + 1 ~ Alt + 9', '直接打开对应序号的游戏') +
+        row('Excel 名称框输入 MOYU + 回车', '彩蛋召唤入口') +
+      '</div>' +
+      '<div class="m-card" style="margin-top:12px"><b>伪装与设置</b>' +
+        row('左侧「快速切换伪装」', '6 套外壳一键切换：Excel / VS Code / Word / 日志 / 数据库 / BI 看板') +
+        row('左侧「偏好设置」', '自定义标题、favicon、水印、快捷键、失焦自动切换、音效、透明度') +
+        row('左下角「保命」按钮', '与 Esc 等效，适合鼠标操作') +
+        row('左下角「设置」按钮', '打开设置抽屉') +
+      '</div>' +
+      '<div class="m-card" style="margin-top:12px"><b>安全边界</b><p class="m-hint" style="margin:6px 0 0">' +
+        '本项目纯前端、无后端、不联网，所有记录只存在本机 localStorage。它只防「路过瞟一眼」，打开浏览器开发者工具就能看到源码，请勿在企业明令禁止的场景使用。部分企业浏览器会拦截快捷键或失焦事件，不要把它当唯一防线。' +
+      '</p></div></div>';
   }
 
   function renderStats() {
