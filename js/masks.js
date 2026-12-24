@@ -77,6 +77,7 @@
       paint();
       if (pct >= 100) {
         cancelFakeExport();
+        if (M.recordActivity) M.recordActivity('export');
         if (opts.autoOpen !== false && M.store.exportAutoOpen !== false) setTimeout(function () { M.openPanel(); }, 260);
       }
     }, 190);
@@ -824,6 +825,7 @@ npm run dev
     M.favicon.apply(mask.id);
     currentMask = mask.id;
     addTimer(triggerIdleAction, 4200);
+    if (M.recordActivity) M.recordActivity('mask', mask.id);
     M.bus.emit('mask', mask.id);
   };
   M.getCurrentMask = function () { return currentMask; };

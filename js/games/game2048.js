@@ -95,7 +95,10 @@
         if (score > best) { best = score; ctx.save('2048:best', best); }
         addRandom(board);
         ctx.audio.click();
-        if (!won && board.some(function (r) { return r.indexOf(2048) >= 0; })) { won = true; ctx.audio.win(); }
+        if (!won && board.some(function (r) { return r.indexOf(2048) >= 0; })) {
+          won = true; ctx.audio.win();
+          if (M.recordActivity) M.recordActivity('win', '2048');
+        }
         else if (!canMove(board)) { over = true; ctx.audio.fail(); }
         render();
       }

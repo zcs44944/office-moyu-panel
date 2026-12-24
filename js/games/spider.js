@@ -117,6 +117,7 @@
           var key = 'spider:best:' + suitCount, old = ctx.load(key, 0);
           if (!old || st.score > old) ctx.save(key, st.score);
           ctx.toast('恭喜通关！得分 ' + st.score + '，用时 ' + ctx.fmtTime(seconds));
+          if (M.recordActivity) M.recordActivity('win', 'spider');
         }
         render();
       }

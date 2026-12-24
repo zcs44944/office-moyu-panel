@@ -127,6 +127,7 @@
           if (!old || seconds < old) ctx.save(bestKey(), seconds);
           ctx.audio.win();
           ctx.toast('扫雷胜利！用时 ' + ctx.fmtTime(seconds) + (old ? '（最佳 ' + ctx.fmtTime(Math.min(old, seconds)) + '）' : ''));
+          if (M.recordActivity) M.recordActivity('win', 'minesweeper');
         }
         draw();
       }

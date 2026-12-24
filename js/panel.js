@@ -38,8 +38,10 @@
   }
 
   function renderNav() {
+    var hasNew = M.achievements && M.achievements.pending().length > 0;
     navEl.innerHTML = TABS.map(function (t) {
-      return '<button class="mp-nav-item' + (state.tab === t.id ? ' active' : '') + '" data-tab="' + t.id + '"><span>' + t.icon + '</span>' + t.name + '</button>';
+      return '<button class="mp-nav-item' + (state.tab === t.id ? ' active' : '') + '" data-tab="' + t.id + '"><span>' + t.icon + '</span>' + t.name +
+        (t.id === 'stats' && hasNew && state.tab !== 'stats' ? '<i class="mp-nav-dot"></i>' : '') + '</button>';
     }).join('') +
       '<div class="mp-nav-sep"></div>' +
       '<div class="mp-nav-label">快速切换伪装</div>' +
@@ -74,6 +76,7 @@
     if (!item) return;
     state.item = id;
     M.audio.click();
+    if (M.recordActivity) M.recordActivity('open:' + state.tab, id);
     clearStage();
     renderSubbar();
     document.getElementById('mp-title').textContent = item.icon + ' ' + item.name;
@@ -137,7 +140,8 @@
       '<div class="m-card" style="margin-top:12px"><b>伪装与设置</b>' +
         row('左侧「快速切换伪装」', '7 套外壳一键切换：Excel / VS Code / Word / Outlook / 日志 / 数据库 / BI 看板') +
         row('伪装页「导出报表」按钮', '弹出逼真导出进度条，走完顺势呼出工作台；Esc 会安全取消') +
-        row('左侧「偏好设置」', '自定义标题、favicon、水印、快捷键、失焦自动切换、音效、透明度') +
+        row('左侧「摸鱼记录」', '今日/累计时长、14 天趋势、13 个本地成就徽章（静默解锁，不弹窗）') +
+        row('左侧「偏好设置」', '自定义标题、favicon、水印、快捷键、保命强度、音效、透明度') +
         row('左下角「保命」按钮', '与 Esc 等效，适合鼠标操作') +
         row('左下角「设置」按钮', '打开设置抽屉') +
       '</div>' +
@@ -151,8 +155,9 @@
     var today = s[M.util.todayKey()] || 0;
     var total = M.store.totalSeconds || 0;
     var recent = M.store.recent || [];
-    var html = '<div class="tool-wrap"><h2 class="tool-title">摸鱼记录（仅保存在本机浏览器）</h2>' +
-      '<p class="tool-desc">不上传、不联网。数据存在 localStorage，清缓存即消失。</p>' +
+    var html = '<div class="tool-wrap"><h2 class="tool-title">摸鱼记录与成就（仅保存在本机浏览器）</h2>' +
+      '<p class="tool-desc">不上传、不联网。数据存在 localStorage，清缓存即消失；成就静默解锁，不会弹窗暴露。</p>' +
+      (M.achievements ? M.achievements.render() : '') +
       '<div class="tool-grid cols-3">' +
         '<div class="m-card"><div class="m-label">今日摸鱼</div><div class="m-stat">' + M.util.fmtDuration(today) + '</div></div>' +
         '<div class="m-card"><div class="m-label">累计摸鱼</div><div class="m-stat">' + M.util.fmtDuration(total) + '</div></div>' +
@@ -175,6 +180,7 @@
         state.tab = p[0]; state.item = p[1]; renderNav(); renderStage();
       });
     });
+    if (M.achievements) { M.achievements.markSeen(); renderNav(); }
   }
 
   /* ===== 设置抽屉 ===== */
@@ -326,6 +332,7 @@
     if (M.cancelFakeExport) M.cancelFakeExport();
     var wasOpen = state.open || state.minimized || !drawer.classList.contains('hidden');
     closePanel();
+    if (M.recordActivity) M.recordActivity('escape');
     var level = M.store.escapeLevel || 'light';
     if (level === 'deep' || level === 'actor') {
       var target = M.store.mask || 'excel';
