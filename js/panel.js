@@ -131,6 +131,7 @@
         row('Ctrl + Shift + M（可自定义）', '备用保命快捷键') +
         row('Alt + M', '召唤 / 关闭摸鱼工作台') +
         row('Alt + 1 ~ Alt + 9', '直接打开对应序号的游戏') +
+        row('Ctrl + / 或 Alt + K', '打开命令面板，输入关键字直达任意游戏/工具/伪装壳') +
         row('Excel 名称框输入 MOYU + 回车', '彩蛋召唤入口') +
       '</div>' +
       '<div class="m-card" style="margin-top:12px"><b>伪装与设置</b>' +
@@ -321,6 +322,7 @@
   }
   function togglePanel() { if (isPanelOpen()) closePanel(); else openPanel(); }
   function escape() {
+    if (M.closeCommand) M.closeCommand();
     if (M.cancelFakeExport) M.cancelFakeExport();
     var wasOpen = state.open || state.minimized || !drawer.classList.contains('hidden');
     closePanel();
@@ -349,6 +351,7 @@
     state.minimized = true; panel.classList.add('hidden'); bubble.classList.remove('hidden'); stopStat();
   });
   bubble.addEventListener('click', function () { openPanel(); });
+  document.getElementById('mp-cmd-btn').addEventListener('click', function () { if (M.openCommand) M.openCommand(); });
   document.getElementById('mp-escape-btn').addEventListener('click', escape);
   document.getElementById('mp-settings-btn').addEventListener('click', function () {
     state.tab = 'settings'; renderNav(); renderStage();
