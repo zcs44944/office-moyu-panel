@@ -22,10 +22,10 @@
           '</div>' +
           '<div class="m-col">' +
             '<div class="m-card"><label class="m-label">当前任务</label><input class="m-input" id="pm-task" style="width:100%;margin-top:6px" placeholder="例如：整理 Q4 经营分析表" />' +
-              '<div class="m-row" style="margin-top:12px">' +
-                '<span class="m-label">专注</span><input class="m-input" type="number" id="pm-f" min="1" max="120" value="' + cfg.focus + '" style="width:60px" /> 分' +
-                '<span class="m-label">短休</span><input class="m-input" type="number" id="pm-s" min="1" max="60" value="' + cfg.short + '" style="width:60px" /> 分' +
-                '<span class="m-label">长休</span><input class="m-input" type="number" id="pm-l" min="1" max="60" value="' + cfg.long + '" style="width:60px" /> 分' +
+              '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">' +
+                '<label class="m-label">专注 (分)<input class="m-input" type="number" id="pm-f" min="1" max="120" value="' + cfg.focus + '" style="width:100%;margin-top:4px" /></label>' +
+                '<label class="m-label">短休 (分)<input class="m-input" type="number" id="pm-s" min="1" max="60" value="' + cfg.short + '" style="width:100%;margin-top:4px" /></label>' +
+                '<label class="m-label">长休 (分)<input class="m-input" type="number" id="pm-l" min="1" max="60" value="' + cfg.long + '" style="width:100%;margin-top:4px" /></label>' +
               '</div><button class="m-btn sm" id="pm-save" style="margin-top:10px">保存时长设置</button></div>' +
             '<div class="m-card"><b>今日进度</b>' +
               '<div class="tool-kv"><span>完成番茄</span><b id="pm-done">' + today.done + ' 🍅</b></div>' +

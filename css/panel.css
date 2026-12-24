@@ -43,11 +43,10 @@
 .mp-foot-btn:hover { background: #f1f5f9; }
 .mp-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .mp-subbar {
-  display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid #e2e8f0;
-  overflow-x: auto; flex-shrink: 0; background: #fcfdff;
-  scrollbar-width: none;
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px;
+  border-bottom: 1px solid #e2e8f0; flex-shrink: 0; background: #fcfdff;
+  max-height: 110px; overflow-y: auto;
 }
-.mp-subbar::-webkit-scrollbar { display: none; }
 .mp-subbar:empty { display: none; }
 .help-page .tool-kv span { flex: 0 0 230px; color: #334155; }
 .mp-chip {
