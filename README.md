@@ -38,9 +38,9 @@
 | --- | --- |
 | <img src="docs/preview-mask.png" alt="Excel 伪装效果" /> | <img src="docs/preview-code.png" alt="VS Code 伪装效果" /> |
 
-**摸鱼状态（自己视角）**
-
-<img src="docs/preview-play.png" alt="蜘蛛纸牌工作台效果" width="720" />
+| Outlook 邮件客户端 | 蜘蛛纸牌工作台（自己视角） |
+| --- | --- |
+| <img src="docs/preview-mail.png" alt="Outlook 伪装效果" /> | <img src="docs/preview-play.png" alt="蜘蛛纸牌工作台效果" /> |
 
 `Alt+M` 呼出工作台，`Esc` 瞬间切回上面的纯伪装界面（不弹任何提示）。
 
