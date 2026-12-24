@@ -27,7 +27,7 @@
 
 ## 🔗 在线预览
 
-> 仓库创建并开启 GitHub Pages 后，预览地址会更新在这里（默认 `https://<用户名>.github.io/office-moyu-panel/`）。
+👉 **[https://zcs44944.github.io/office-moyu-panel/](https://zcs44944.github.io/office-moyu-panel/)**（GitHub Pages 已开启，纯静态免安装）
 
 ## 📷 效果预览
 
