@@ -4,19 +4,18 @@
   var esc = M.util.esc;
   M.addCss('spider', `
   .sp-board{position:relative;min-height:450px;overflow:auto;padding:6px 4px 16px;background:linear-gradient(180deg,#0f6b3f,#0a5230);border-radius:8px;border:2px solid #084227}
-  .sp-cols{display:flex;gap:8px;min-width:min-content}
-  .sp-col{position:relative;width:88px;height:430px;flex-shrink:0}
-  .sp-card{position:absolute;left:0;width:88px;height:116px;border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,.28);user-select:none;cursor:pointer;transition:box-shadow .1s}
+  .sp-cols{display:flex;gap:5px;min-width:min-content}
+  .sp-col{position:relative;width:62px;height:420px;flex-shrink:0}
+  .sp-card{position:absolute;left:0;width:62px;height:90px;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.28);user-select:none;cursor:pointer;transition:box-shadow .1s}
   .sp-card.up{background:#fff;border:1px solid #cbd5e1;color:#1e293b}
   .sp-card.up.red{color:#dc2626}
-  .sp-card.down{background:repeating-linear-gradient(45deg,#1d4ed8,#1d4ed8 6px,#1e40af 6px,#1e40af 12px);border:2px solid #fff;overflow:hidden}
-  .sp-card.down::after{content:"";position:absolute;inset:6px;border:1px solid rgba(255,255,255,.35);border-radius:3px}
+  .sp-card.down{background:repeating-linear-gradient(45deg,#1d4ed8,#1d4ed8 5px,#1e40af 5px,#1e40af 10px);border:1.5px solid #fff;overflow:hidden}
+  .sp-card.down::after{content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.35);border-radius:2px}
   .sp-card.sel{box-shadow:0 0 0 3px #fbbf24,0 4px 10px rgba(0,0,0,.35)}
-  .sp-card.hint{box-shadow:0 0 0 2px #93c5fd}
-  .sp-rank{position:absolute;top:5px;left:7px;font-size:15px;font-weight:800;font-family:var(--mono-font);line-height:1}
-  .sp-suit-sm{position:absolute;top:19px;left:8px;font-size:12px;line-height:1}
-  .sp-suit-lg{position:absolute;top:38px;left:0;right:0;text-align:center;font-size:34px;opacity:.9}
-  .sp-corner{position:absolute;bottom:5px;right:7px;font-size:14px;font-weight:700;transform:rotate(180deg);line-height:1}
+  .sp-rank{position:absolute;top:4px;left:5px;font-size:12px;font-weight:800;font-family:var(--mono-font);line-height:1}
+  .sp-suit-sm{position:absolute;top:16px;left:6px;font-size:10px;line-height:1}
+  .sp-suit-lg{position:absolute;top:28px;left:0;right:0;text-align:center;font-size:24px;opacity:.9}
+  .sp-corner{position:absolute;bottom:4px;right:5px;font-size:11px;font-weight:700;line-height:1}
   `);
   var RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   var SUITS = ['♠', '♥', '♣', '♦'];
@@ -36,8 +35,9 @@
   }
   function startDeck(suitCount) {
     var suits = SUITS.slice(0, suitCount);
+    var copies = 8 / suitCount; // 总牌数恒为 8 套 × 13 = 104 张
     var deck = [];
-    for (var s = 0; s < 2; s++) suits.forEach(function (su) {
+    for (var s = 0; s < copies; s++) suits.forEach(function (su) {
       for (var r = 1; r <= 13; r++) deck.push({ rank: r, suit: su, faceUp: false });
     });
     return M.util.shuffle(deck);
@@ -161,7 +161,7 @@
               '<span class="sp-rank">' + RANKS[card.rank - 1] + '</span><span class="sp-suit-sm">' + card.suit + '</span>' +
               '<span class="sp-suit-lg">' + card.suit + '</span><span class="sp-corner">' + RANKS[card.rank - 1] + '</span>' : '';
             html += '<div class="' + cls + '" style="top:' + y + 'px;z-index:' + idx + '" data-col="' + ci + '" data-idx="' + idx + '">' + face + '</div>';
-            y += card.faceUp ? 26 : 13;
+            y += card.faceUp ? 22 : 11;
           });
           html += '</div>';
         });

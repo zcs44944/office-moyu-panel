@@ -156,6 +156,12 @@ office-moyu-panel/
 - [ ] v0.3 实用工具箱补齐
 - [ ] v0.4 效果图、自定义伪装背景、摸鱼统计增强
 
+## ☕ 支持一下
+
+如果这个项目让你在工位上多了一丝安全感，欢迎自愿请作者喝杯咖啡～
+
+<img src="docs/reward-code.png" width="240" alt="赞赏码" />
+
 ## 📄 License
 
-[MIT](./LICENSE) © 2026 郑城山
+[MIT](./LICENSE) © 2026 zcs44944
