@@ -243,15 +243,23 @@ npm run dev
 - v2.4.0  新增季度对比视图`
     }
   };
+  function colorizeCode(s) {
+    var e = esc(s);
+    e = e.replace(/\b(import|export|from|const|let|return|if|type|interface|function|Promise|true|false|null)\b/g, '<span class="tok-k">$1</span>');
+    e = e.replace(/\b(\d+)\b/g, '<span class="tok-n">$1</span>');
+    return e;
+  }
   function highlight(code) {
-    var lines = code.split('\n');
-    return lines.map(function (line) {
-      var e = esc(line);
-      e = e.replace(/(\/\/.*$)/, '<span class="tok-c">$1</span>');
-      e = e.replace(/(&#39;[^&]*?&#39;|"[^"]*?"|`[^`]*?`)/g, '<span class="tok-s">$1</span>');
-      e = e.replace(/\b(import|export|from|const|let|return|if|type|interface|function|Promise|true|false|null)\b/g, '<span class="tok-k">$1</span>');
-      e = e.replace(/\b(\d+)\b/g, '<span class="tok-n">$1</span>');
-      return e;
+    var re = /(\/\/.*$)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)/g;
+    return code.split('\n').map(function (line) {
+      var out = '', last = 0, m;
+      re.lastIndex = 0;
+      while ((m = re.exec(line)) !== null) {
+        out += colorizeCode(line.slice(last, m.index)) +
+          '<span class="tok-' + (m[1] ? 'c' : 's') + '">' + esc(m[0]) + '</span>';
+        last = re.lastIndex;
+      }
+      return out + colorizeCode(line.slice(last));
     }).join('\n');
   }
   function renderCode(root) {
