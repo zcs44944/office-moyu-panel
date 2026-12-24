@@ -1,0 +1,100 @@
+/* 基础变量与通用组件 —— 零依赖，纯原生 */
+:root {
+  --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --mono-font: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --border: #dfe3e8;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --surface: #ffffff;
+  --surface-2: #f6f8fa;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --radius: 8px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: var(--ui-font); color: var(--text); background: #fff; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+::selection { background: #b4d5ff; }
+
+#mask-root { position: fixed; inset: 0; overflow: hidden; }
+
+/* 通用小组件（供游戏与工具复用） */
+.m-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 13px; border: 1px solid var(--border); border-radius: 6px;
+  background: #fff; color: var(--text); font-size: 13px; line-height: 1.4;
+  transition: background .12s, border-color .12s, transform .06s;
+  white-space: nowrap;
+}
+.m-btn:hover { background: var(--surface-2); border-color: #c4cbd4; }
+.m-btn:active { transform: translateY(1px); }
+.m-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.m-btn.primary:hover { background: var(--accent-hover); }
+.m-btn.danger { color: var(--danger); border-color: #fecaca; }
+.m-btn.danger:hover { background: #fef2f2; }
+.m-btn.sm { padding: 4px 9px; font-size: 12px; }
+.m-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.m-input, .m-select, .m-textarea {
+  padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+  background: #fff; color: var(--text); font-size: 13px; outline: none;
+}
+.m-input:focus, .m-select:focus, .m-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,.12); }
+.m-textarea { resize: vertical; line-height: 1.5; }
+.m-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.m-col { display: flex; flex-direction: column; gap: 8px; }
+.m-label { font-size: 12px; color: var(--muted); }
+.m-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.m-hint { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.m-tag { display: inline-block; padding: 2px 7px; border-radius: 4px; background: var(--surface-2); color: var(--muted); font-size: 11px; }
+.m-stat { font-family: var(--mono-font); font-size: 22px; font-weight: 700; color: var(--text); }
+.m-switch { position: relative; display: inline-flex; align-items: center; width: 36px; height: 20px; }
+.m-switch input { opacity: 0; width: 0; height: 0; }
+.m-switch span { position: absolute; inset: 0; background: #cbd5e1; border-radius: 20px; transition: .18s; }
+.m-switch span::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .18s; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.m-switch input:checked + span { background: var(--accent); }
+.m-switch input:checked + span::after { transform: translateX(16px); }
+
+/* 工具通用两栏布局 */
+.tool-wrap { max-width: 980px; margin: 0 auto; padding: 4px 2px 24px; }
+.tool-title { font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+.tool-desc { font-size: 12px; color: var(--muted); margin: 0 0 16px; }
+.tool-grid { display: grid; gap: 12px; }
+.tool-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tool-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tool-output {
+  font-family: var(--mono-font); font-size: 12px; line-height: 1.6;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 10px; white-space: pre-wrap; word-break: break-all; min-height: 60px;
+}
+.tool-kv { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+.tool-kv:last-child { border-bottom: none; }
+.tool-kv b { font-family: var(--mono-font); }
+
+/* 游戏通用外壳 */
+.game-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 6px 0 24px; min-height: 100%; }
+.game-hud { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; max-width: 640px; margin-bottom: 12px; font-size: 13px; }
+.game-hud .m-stat { font-size: 18px; }
+.game-board { position: relative; user-select: none; -webkit-user-select: none; }
+.game-tip { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; }
+.game-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; background: rgba(255,255,255,.82); backdrop-filter: blur(2px); z-index: 5; border-radius: 6px;
+}
+.game-overlay h3 { margin: 0; font-size: 20px; }
+
+/* Toast */
+.toast-box { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: #1f2937; color: #fff; padding: 8px 16px; border-radius: 7px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.18); animation: toast-in .18s ease; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar-track { background: transparent; }

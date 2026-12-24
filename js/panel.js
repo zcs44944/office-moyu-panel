@@ -1,0 +1,331 @@
+/* 摸鱼工作台：浮层 / 保命 / 设置 / 统计 / 分享 */
+(function (M) {
+  'use strict';
+  var esc = M.util.esc;
+  var panel = document.getElementById('moyu-panel');
+  var bubble = document.getElementById('mp-bubble');
+  var navEl = document.getElementById('mp-nav');
+  var subEl = document.getElementById('mp-subbar');
+  var stage = document.getElementById('mp-stage');
+  var drawer = document.getElementById('settings-drawer');
+  var sdBody = document.getElementById('sd-body');
+
+  var state = { open: false, tab: 'games', item: null, cleanup: null, statTimer: null, minimized: false };
+
+  var TABS = [
+    { id: 'games', name: '经典游戏', icon: '🎮' },
+    { id: 'tools', name: '实用工具', icon: '🧰' },
+    { id: 'stats', name: '摸鱼记录', icon: '📈' },
+    { id: 'settings', name: '偏好设置', icon: '⚙️' }
+  ];
+
+  function isPanelOpen() { return state.open && !state.minimized; }
+  M.isPanelOpen = isPanelOpen;
+
+  function clearStage() {
+    if (state.cleanup) { try { state.cleanup(); } catch (e) { console.error(e); } state.cleanup = null; }
+    stage.innerHTML = '';
+  }
+  function stopStat() { if (state.statTimer) { clearInterval(state.statTimer); state.statTimer = null; } }
+  function startStat() {
+    stopStat();
+    state.statTimer = setInterval(function () { M.util.addMoyuSeconds(1); updateToday(); }, 1000);
+  }
+  function updateToday() {
+    var el = document.getElementById('mp-today');
+    if (el) el.textContent = '今日摸鱼 ' + Math.floor((M.store.stats[M.util.todayKey()] || 0) / 60) + ' 分钟';
+  }
+
+  function renderNav() {
+    navEl.innerHTML = TABS.map(function (t) {
+      return '<button class="mp-nav-item' + (state.tab === t.id ? ' active' : '') + '" data-tab="' + t.id + '"><span>' + t.icon + '</span>' + t.name + '</button>';
+    }).join('') +
+      '<div class="mp-nav-sep"></div>' +
+      '<div class="mp-nav-label">快速切换伪装</div>' +
+      Object.keys(M.masks).map(function (id) {
+        return '<button class="mp-nav-mask' + (M.getCurrentMask() === id ? ' active' : '') + '" data-mask="' + id + '">' + M.masks[id].icon + ' ' + esc(M.masks[id].name) + '</button>';
+      }).join('');
+    navEl.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.addEventListener('click', function () { state.tab = b.dataset.tab; state.item = null; renderNav(); renderStage(); });
+    });
+    navEl.querySelectorAll('[data-mask]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        switchMask(b.dataset.mask);
+      });
+    });
+  }
+
+  function renderSubbar() {
+    var items = state.tab === 'games' ? M.games : state.tab === 'tools' ? M.tools : null;
+    if (!items) { subEl.innerHTML = ''; return; }
+    subEl.innerHTML = items.map(function (it) {
+      return '<button class="mp-chip' + (state.item === it.id ? ' active' : '') + '" data-item="' + esc(it.id) + '">' +
+        (it.icon ? '<span>' + it.icon + '</span>' : '') + esc(it.name) + '</button>';
+    }).join('');
+    subEl.querySelectorAll('[data-item]').forEach(function (b) {
+      b.addEventListener('click', function () { selectItem(b.dataset.item); });
+    });
+  }
+
+  function selectItem(id) {
+    var list = state.tab === 'games' ? M.games : M.tools;
+    var item = list.find(function (x) { return x.id === id; });
+    if (!item) return;
+    state.item = id;
+    M.audio.click();
+    clearStage();
+    renderSubbar();
+    document.getElementById('mp-title').textContent = item.icon + ' ' + item.name;
+    var recent = (M.store.recent || []).filter(function (x) { return x !== (state.tab + ':' + id); });
+    recent.unshift(state.tab + ':' + id);
+    M.store.recent = recent.slice(0, 8);
+    M.save();
+    try {
+      state.cleanup = item.mount(stage, M.ctx) || null;
+    } catch (e) {
+      stage.innerHTML = '<div class="tool-wrap"><div class="m-card"><b>模块加载失败</b><pre>' + esc(e.stack || e.message) + '</pre></div></div>';
+      console.error(e);
+    }
+  }
+
+  function renderStage() {
+    clearStage();
+    if (state.tab === 'games' || state.tab === 'tools') {
+      var list = state.tab === 'games' ? M.games : M.tools;
+      document.getElementById('mp-title').textContent = state.tab === 'games' ? '🎮 经典游戏' : '🧰 实用工具';
+      if (list.length === 0) {
+        stage.innerHTML = '<div class="tool-wrap"><div class="m-card" style="text-align:center;padding:40px"><div style="font-size:32px">' + (state.tab === 'games' ? '🎮' : '🧰') + '</div><h3>本批次内容正在装配中</h3><p class="m-hint">后续提交会陆续加入更多' + (state.tab === 'games' ? '经典小游戏' : '实用小工具') + '。</p></div></div>';
+        return;
+      }
+      if (!state.item || !list.some(function (x) { return x.id === state.item; })) {
+        state.item = list[0].id;
+      }
+      selectItem(state.item);
+      return;
+    }
+    subEl.innerHTML = '';
+    if (state.tab === 'stats') { document.getElementById('mp-title').textContent = '📈 摸鱼记录'; renderStats(); }
+    else { document.getElementById('mp-title').textContent = '⚙️ 偏好设置'; openSettings(); }
+  }
+
+  function renderStats() {
+    var s = M.store.stats || {}, keys = Object.keys(s).sort().reverse().slice(0, 14);
+    var today = s[M.util.todayKey()] || 0;
+    var total = M.store.totalSeconds || 0;
+    var recent = M.store.recent || [];
+    var html = '<div class="tool-wrap"><h2 class="tool-title">摸鱼记录（仅保存在本机浏览器）</h2>' +
+      '<p class="tool-desc">不上传、不联网。数据存在 localStorage，清缓存即消失。</p>' +
+      '<div class="tool-grid cols-3">' +
+        '<div class="m-card"><div class="m-label">今日摸鱼</div><div class="m-stat">' + M.util.fmtDuration(today) + '</div></div>' +
+        '<div class="m-card"><div class="m-label">累计摸鱼</div><div class="m-stat">' + M.util.fmtDuration(total) + '</div></div>' +
+        '<div class="m-card"><div class="m-label">当前伪装壳</div><div class="m-stat" style="font-size:16px">' + esc(M.masks[M.getCurrentMask()].name) + '</div></div>' +
+      '</div><div class="m-card" style="margin-top:12px"><b>最近使用</b><div class="m-row" style="margin-top:10px">' +
+      (recent.length ? recent.map(function (r) {
+        var p = r.split(':'), list = p[0] === 'games' ? M.games : M.tools;
+        var it = list.find(function (x) { return x.id === p[1]; });
+        return it ? '<button class="m-btn sm" data-recent="' + esc(r) + '">' + it.icon + ' ' + esc(it.name) + '</button>' : '';
+      }).join('') : '<span class="m-hint">还没有使用记录</span>') + '</div></div>' +
+      '<div class="m-card" style="margin-top:12px"><b>最近 14 天</b>' +
+      (keys.length ? keys.map(function (k) {
+        var v = s[k], max = Math.max.apply(null, keys.map(function (x) { return s[x]; })) || 1;
+        return '<div class="tool-kv"><span>' + k + '</span><div style="flex:1;margin:0 14px;background:#f1f5f9;border-radius:4px;height:10px"><div style="width:' + Math.max(2, v / max * 100).toFixed(1) + '%;height:100%;background:#2563eb;border-radius:4px"></div></div><b>' + M.util.fmtDuration(v) + '</b></div>';
+      }).join('') : '<p class="m-hint">暂无记录</p>') + '</div></div>';
+    stage.innerHTML = html;
+    stage.querySelectorAll('[data-recent]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = b.dataset.recent.split(':');
+        state.tab = p[0]; state.item = p[1]; renderNav(); renderStage();
+      });
+    });
+  }
+
+  /* ===== 设置抽屉 ===== */
+  function openSettings() {
+    var s = M.store;
+    sdBody.innerHTML =
+      '<div class="sd-section"><h4>伪装外壳</h4>' +
+        '<label class="m-label">默认伪装界面</label><select class="m-select" id="set-mask" style="width:100%">' +
+          Object.keys(M.masks).map(function (id) {
+            return '<option value="' + id + '"' + (s.mask === id ? ' selected' : '') + '>' + M.masks[id].icon + ' ' + esc(M.masks[id].name) + '</option>';
+          }).join('') + '</select>' +
+        '<p class="m-hint">' + esc(M.masks[s.mask] ? M.masks[s.mask].desc : '') + '</p>' +
+        '<label class="m-label">自定义浏览器标签标题（留空则用伪装壳默认）</label>' +
+        '<input class="m-input" id="set-title" style="width:100%" value="' + esc(s.customTitle) + '" placeholder="例如：2026年度预算执行情况.xlsx" />' +
+        '<label class="m-label">自定义 favicon 图片地址（留空则用内置图标）</label>' +
+        '<input class="m-input" id="set-favicon" style="width:100%" value="' + esc(s.customFavicon) + '" placeholder="https://... 或 data:image/..." />' +
+      '</div>' +
+      '<div class="sd-section"><h4>保命机制</h4>' +
+        '<label class="m-label">主保命快捷键（默认 Esc）</label><input class="m-input" id="set-escape" value="' + esc(s.escapeKey) + '" placeholder="Escape" />' +
+        '<label class="m-label">备用保命快捷键</label><input class="m-input" id="set-backup" value="' + esc(s.backupKey) + '" placeholder="Ctrl+Shift+M" />' +
+        '<div class="sd-row"><span>失焦自动切回伪装</span><label class="m-switch"><input type="checkbox" id="set-blur"' + (s.blurEscape ? ' checked' : '') + '/><span></span></label></div>' +
+        '<div class="sd-row"><span>鼠标极速甩到左上角保命</span><label class="m-switch"><input type="checkbox" id="set-corner"' + (s.cornerEscape ? ' checked' : '') + '/><span></span></label></div>' +
+        '<p class="m-hint">快捷键格式如 Esc / Ctrl+Q / Ctrl+Shift+M。部分企业浏览器会拦截按键或失焦事件，请勿将其作为唯一防线。</p>' +
+      '</div>' +
+      '<div class="sd-section"><h4>外观与声音</h4>' +
+        '<div class="sd-row"><span>显示水印</span><label class="m-switch"><input type="checkbox" id="set-wm"' + (s.watermark ? ' checked' : '') + '/><span></span></label></div>' +
+        '<label class="m-label">水印文字</label><input class="m-input" id="set-wmtext" style="width:100%" value="' + esc(s.watermarkText) + '" />' +
+        '<div class="sd-row"><span>游戏音效（默认关闭）</span><label class="m-switch"><input type="checkbox" id="set-sound"' + (s.sound ? ' checked' : '') + '/><span></span></label></div>' +
+        '<label class="m-label">日志滚动间隔（毫秒，控制台外壳）</label><input class="m-input" type="number" min="250" max="5000" step="50" id="set-logspeed" value="' + s.logSpeed + '" style="width:100%" />' +
+        '<label class="m-label">工作台不透明度：<b id="set-op-val">' + Math.round(s.opacity * 100) + '%</b></label>' +
+        '<input type="range" id="set-opacity" min="0.65" max="1" step="0.05" value="' + s.opacity + '" style="width:100%" />' +
+      '</div>' +
+      '<div class="sd-section"><h4>分享与数据</h4>' +
+        '<div class="m-row"><button class="m-btn sm" id="set-share">🔗 复制分享链接</button><button class="m-btn sm" id="set-export">⬇ 导出配置</button><button class="m-btn sm" id="set-import">⬆ 导入配置</button></div>' +
+        '<p class="m-hint">分享链接只携带伪装壳、标题、水印文字；不含任何游戏存档或个人数据。</p>' +
+        '<button class="m-btn danger sm" id="set-reset">清空全部本地数据与存档</button>' +
+      '</div>';
+    drawer.classList.remove('hidden');
+
+    function bind(id, evt, fn) { var el = document.getElementById(id); if (el) el.addEventListener(evt, fn); }
+    bind('set-mask', 'change', function (e) { switchMask(e.target.value); renderNav(); });
+    function updateMeta() {
+      s.customTitle = document.getElementById('set-title').value.trim();
+      s.customFavicon = document.getElementById('set-favicon').value.trim();
+      M.save(); M.favicon.apply(M.getCurrentMask());
+    }
+    bind('set-title', 'change', updateMeta);
+    bind('set-favicon', 'change', updateMeta);
+    bind('set-escape', 'change', function (e) { s.escapeKey = e.target.value.trim() || 'Escape'; M.save(); M.util.toast('已更新保命快捷键：' + M.hotkey.describe(s.escapeKey)); });
+    bind('set-backup', 'change', function (e) { s.backupKey = e.target.value.trim() || 'Ctrl+Shift+M'; M.save(); });
+    bind('set-blur', 'change', function (e) { s.blurEscape = e.target.checked; M.save(); });
+    bind('set-corner', 'change', function (e) { s.cornerEscape = e.target.checked; M.save(); });
+    bind('set-wm', 'change', function (e) { s.watermark = e.target.checked; M.save(); M.mountMask(s.mask); renderNav(); });
+    bind('set-wmtext', 'change', function (e) { s.watermarkText = e.target.value.trim(); M.save(); M.mountMask(s.mask); });
+    bind('set-sound', 'change', function (e) { s.sound = e.target.checked; M.save(); });
+    bind('set-logspeed', 'change', function (e) { s.logSpeed = M.util.clamp(+e.target.value || 750, 250, 5000); M.save(); M.mountMask(s.mask); });
+    bind('set-opacity', 'input', function (e) {
+      s.opacity = +e.target.value; panel.style.opacity = s.opacity;
+      document.getElementById('set-op-val').textContent = Math.round(s.opacity * 100) + '%';
+      M.save();
+    });
+    bind('set-share', 'click', function () {
+      var u = new URL(location.href);
+      u.searchParams.set('mask', s.mask);
+      if (s.customTitle) u.searchParams.set('title', s.customTitle);
+      if (s.watermarkText) u.searchParams.set('wm', s.watermarkText);
+      if (!s.watermark) u.searchParams.set('wmoff', '1');
+      M.util.copy(u.toString());
+    });
+    bind('set-export', 'click', function () {
+      M.util.download('moyu-config.json', JSON.stringify(s, null, 2));
+      M.util.toast('配置已导出');
+    });
+    bind('set-import', 'click', function () {
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
+      inp.onchange = function () {
+        var f = inp.files[0]; if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var obj = JSON.parse(reader.result);
+            Object.assign(M.store, obj); M.save();
+            M.mountMask(M.store.mask); openSettings(); updateToday(); M.util.toast('配置已导入');
+          } catch (err) { M.util.toast('文件格式不正确'); }
+        };
+        reader.readAsText(f);
+      };
+      inp.click();
+    });
+    bind('set-reset', 'click', function () {
+      if (!confirm('确定清空全部配置、游戏存档与摸鱼统计吗？此操作不可恢复。')) return;
+      M.storage.clearAll();
+      location.reload();
+    });
+  }
+  function closeSettings() { drawer.classList.add('hidden'); }
+  M.openSettings = openSettings;
+  M.closeSettings = closeSettings;
+
+  function switchMask(id) {
+    if (!M.masks[id]) return;
+    M.store.mask = id; M.save();
+    M.mountMask(id);
+    renderNav();
+    M.util.toast('已切换伪装：' + M.masks[id].name);
+  }
+
+  /* ===== 面板显隐与保命 ===== */
+  function applyPanelStyle() {
+    panel.style.width = Math.min(M.store.panelWidth, window.innerWidth - 24) + 'px';
+    panel.style.height = Math.min(M.store.panelHeight, window.innerHeight - 24) + 'px';
+    panel.style.opacity = M.store.opacity;
+  }
+  function openPanel(tab, item) {
+    state.minimized = false;
+    state.open = true;
+    bubble.classList.add('hidden');
+    panel.classList.remove('hidden');
+    if (tab) state.tab = tab;
+    if (item) state.item = item;
+    applyPanelStyle();
+    renderNav();
+    renderStage();
+    updateToday();
+    startStat();
+    M.audio.click();
+  }
+  function closePanel() {
+    state.open = false; state.minimized = false;
+    stopStat();
+    panel.classList.add('hidden');
+    bubble.classList.add('hidden');
+    clearStage();
+    closeSettings();
+    document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  }
+  function togglePanel() { if (isPanelOpen()) closePanel(); else openPanel(); }
+  function escape() {
+    if (!state.open && !state.minimized && drawer.classList.contains('hidden')) return;
+    closePanel();
+    M.util.toast('已切回伪装界面 · ' + (M.store.customTitle || M.masks[M.getCurrentMask()].title));
+  }
+  M.openPanel = openPanel;
+  M.closePanel = closePanel;
+  M.togglePanel = togglePanel;
+  M.escape = escape;
+
+  // 标题栏按钮、悬浮球、拖拽与缩放
+  document.getElementById('mp-close').addEventListener('click', escape);
+  document.getElementById('mp-min').addEventListener('click', function () {
+    state.minimized = true; panel.classList.add('hidden'); bubble.classList.remove('hidden'); stopStat();
+  });
+  bubble.addEventListener('click', function () { openPanel(); });
+  document.getElementById('mp-escape-btn').addEventListener('click', escape);
+  document.getElementById('mp-settings-btn').addEventListener('click', function () {
+    state.tab = 'settings'; renderNav(); renderStage();
+  });
+  document.getElementById('sd-close').addEventListener('click', closeSettings);
+
+  (function draggable() {
+    var bar = document.getElementById('mp-titlebar'), dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    bar.addEventListener('mousedown', function (e) {
+      if (e.target.closest('button')) return;
+      dragging = true; sx = e.clientX; sy = e.clientY; ox = panel.offsetLeft; oy = panel.offsetTop;
+    });
+    document.addEventListener('mousemove', function (e) {
+      if (!dragging) return;
+      panel.style.left = M.util.clamp(ox + e.clientX - sx, -panel.offsetWidth + 120, window.innerWidth - 120) + 'px';
+      panel.style.top = M.util.clamp(oy + e.clientY - sy, 0, window.innerHeight - 40) + 'px';
+    });
+    document.addEventListener('mouseup', function () { dragging = false; });
+  })();
+  (function resizable() {
+    var rz = document.getElementById('mp-resizer'), dragging = false, sx = 0, sy = 0, ow = 0, oh = 0;
+    rz.addEventListener('mousedown', function (e) {
+      dragging = true; sx = e.clientX; sy = e.clientY; ow = panel.offsetWidth; oh = panel.offsetHeight;
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove', function (e) {
+      if (!dragging) return;
+      M.store.panelWidth = M.util.clamp(ow + e.clientX - sx, 520, window.innerWidth - 20);
+      M.store.panelHeight = M.util.clamp(oh + e.clientY - sy, 400, window.innerHeight - 20);
+      applyPanelStyle();
+    });
+    document.addEventListener('mouseup', function () { if (dragging) { dragging = false; M.save(); } });
+  })();
+  window.addEventListener('resize', applyPanelStyle);
+
+  // 启动：挂载伪装壳
+  M.mountMask(M.store.mask);
+  updateToday();
+})(window.Moyu);

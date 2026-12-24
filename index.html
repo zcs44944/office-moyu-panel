@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="纯前端办公伪装面板：多套办公界面伪装 + 经典小游戏 + 实用小工具，一键保命切换，零依赖离线可用。" />
+  <title>2026年度经营数据分析表.xlsx</title>
+  <link rel="icon" id="dyn-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f6e43'/%3E%3Cpath d='M9 8h10l5 5v11H9z' fill='%23fff'/%3E%3Cpath d='M19 8v5h5' fill='%23a8dfc0'/%3E%3Ctext x='11' y='22' font-size='9' fill='%231f6e43' font-family='Arial' font-weight='bold'%3EX%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/masks.css" />
+  <link rel="stylesheet" href="css/panel.css" />
+</head>
+<body>
+  <!-- 伪装壳挂载点：始终铺满视口 -->
+  <div id="mask-root" aria-label="工作界面"></div>
+
+  <!-- 摸鱼工作台：浮层，Esc 一键隐藏 -->
+  <div id="moyu-panel" class="moyu-panel hidden" role="dialog" aria-label="摸鱼工作台">
+    <div class="mp-titlebar" id="mp-titlebar">
+      <div class="mp-titlebar-left">
+        <span class="mp-dot mp-dot-r"></span><span class="mp-dot mp-dot-y"></span><span class="mp-dot mp-dot-g"></span>
+        <span class="mp-title" id="mp-title">摸鱼工作台</span>
+      </div>
+      <div class="mp-titlebar-right">
+        <span class="mp-hint" id="mp-hint">Esc 保命</span>
+        <button class="mp-win-btn" id="mp-min" title="最小化到角落">─</button>
+        <button class="mp-win-btn" id="mp-close" title="关闭 (Esc)">✕</button>
+      </div>
+    </div>
+    <div class="mp-body">
+      <aside class="mp-sidebar">
+        <div class="mp-brand"><span class="mp-brand-logo">🐟</span><div><b>摸鱼工作台</b><small id="mp-today">今日摸鱼 0 分钟</small></div></div>
+        <nav class="mp-nav" id="mp-nav"></nav>
+        <div class="mp-sidebar-foot">
+          <button class="mp-foot-btn" id="mp-settings-btn" title="设置">⚙ 设置</button>
+          <button class="mp-foot-btn" id="mp-escape-btn" title="一键保命">🛡 保命</button>
+        </div>
+      </aside>
+      <main class="mp-main">
+        <div class="mp-subbar" id="mp-subbar"></div>
+        <div class="mp-stage" id="mp-stage"></div>
+      </main>
+    </div>
+    <div class="mp-resizer" id="mp-resizer" title="拖拽调整大小"></div>
+  </div>
+
+  <!-- 最小化后的隐蔽悬浮球 -->
+  <button id="mp-bubble" class="mp-bubble hidden" title="点开工作台 (Alt+M)">🐟</button>
+
+  <!-- 设置抽屉 -->
+  <div id="settings-drawer" class="settings-drawer hidden" role="dialog" aria-label="设置">
+    <div class="sd-header"><b>设置</b><button id="sd-close" class="mp-win-btn">✕</button></div>
+    <div class="sd-body" id="sd-body"></div>
+  </div>
+
+  <div id="toast-box" class="toast-box"></div>
+
+  <!-- 核心 -->
+  <script src="js/core.js"></script>
+  <script src="js/favicon.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/hotkey.js"></script>
+  <script src="js/masks.js"></script>
+  <!-- 游戏与工具模块按批次在后续提交中追加 -->
+  <!-- 工作台与启动 -->
+  <script src="js/panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+/* 核心：命名空间 / 本地存储 / 状态 / 工具函数 */
+(function (global) {
+  'use strict';
+  var NS = 'office-moyu-panel:';
+  var DEFAULTS = {
+    mask: 'excel',
+    customTitle: '',
+    customFavicon: '',
+    watermark: true,
+    watermarkText: '内部业务资料 · 请勿外传',
+    escapeKey: 'Escape',
+    backupKey: 'Ctrl+Shift+M',
+    blurEscape: false,
+    cornerEscape: true,
+    sound: false,
+    logSpeed: 750,
+    panelWidth: 920,
+    panelHeight: 630,
+    opacity: 1,
+    showQuickHint: true,
+    stats: {}, // { '2026-12-24': { seconds: 120 } }
+    totalSeconds: 0,
+    recent: [] // 最近打开的游戏/工具 id
+  };
+
+  function safeGet(key, fallback) {
+    try { var v = localStorage.getItem(NS + key); return v === null ? fallback : JSON.parse(v); }
+    catch (e) { return fallback; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(NS + key, JSON.stringify(val)); return true; }
+    catch (e) { return false; }
+  }
+  function safeRemove(key) {
+    try { localStorage.removeItem(NS + key); } catch (e) {}
+  }
+  function clearAll() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(NS) === 0) keys.push(k);
+      }
+      keys.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+  }
+
+  var store = Object.assign({}, DEFAULTS, safeGet('config', {}));
+  // URL 分享参数覆盖（优先级最高，但只覆盖允许的字段）
+  try {
+    var sp = new URLSearchParams(location.search);
+    if (sp.has('mask')) store.mask = sp.get('mask');
+    if (sp.has('title')) store.customTitle = sp.get('title').slice(0, 80);
+    if (sp.has('wm')) store.watermarkText = sp.get('wm').slice(0, 60);
+    if (sp.has('wmoff')) store.watermark = sp.get('wmoff') !== '1';
+  } catch (e) {}
+
+  var listeners = {};
+  var bus = {
+    on: function (evt, fn) { (listeners[evt] = listeners[evt] || []).push(fn); },
+    emit: function (evt, data) { (listeners[evt] || []).forEach(function (fn) { try { fn(data); } catch (e) { console.error(e); } }); }
+  };
+
+  function save() { safeSet('config', store); bus.emit('config', store); }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function addMoyuSeconds(sec) {
+    var k = todayKey();
+    store.stats[k] = (store.stats[k] || 0) + sec;
+    store.totalSeconds = (store.totalSeconds || 0) + sec;
+    // 每 15 秒落盘一次，避免频繁写
+    if (!addMoyuSeconds._t) addMoyuSeconds._t = Date.now();
+    if (Date.now() - addMoyuSeconds._t > 15000) { addMoyuSeconds._t = Date.now(); save(); }
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function rand(lo, hi) { return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+  function fmtDuration(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+    return h > 0 ? (h + ' 小时 ' + m + ' 分钟') : (m + ' 分钟');
+  }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { toast('已复制到剪贴板'); })
+        .catch(function () { fallbackCopy(text); });
+    }
+    fallbackCopy(text);
+    return Promise.resolve();
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('已复制到剪贴板'); } catch (e) { toast('复制失败，请手动选择'); }
+    document.body.removeChild(ta);
+  }
+  function download(name, text) {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function toast(msg) {
+    var box = document.getElementById('toast-box');
+    if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'toast'; el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2200);
+  }
+
+  // 统一的模块运行上下文（游戏与工具都拿到一致的 API）
+  function makeCtx() {
+    return {
+      audio: null, // 由 audio.js 填充
+      save: safeSet,
+      load: safeGet,
+      remove: safeRemove,
+      esc: esc,
+      toast: toast,
+      copy: copy,
+      download: download,
+      rand: rand,
+      pick: pick,
+      shuffle: shuffle,
+      fmtTime: fmtTime,
+      escape: function () { global.Moyu.escape(); },
+      close: function () { global.Moyu.closePanel(); },
+      getStore: function () { return store; },
+      saveStore: save
+    };
+  }
+
+  global.Moyu = {
+    VERSION: '1.0.0',
+    DEFAULTS: DEFAULTS,
+    store: store,
+    save: save,
+    bus: bus,
+    storage: { get: safeGet, set: safeSet, remove: safeRemove, clearAll: clearAll },
+    masks: {},
+    games: [],
+    tools: [],
+    ctx: makeCtx(),
+    util: {
+      esc: esc, clamp: clamp, rand: rand, pick: pick, shuffle: shuffle,
+      fmtTime: fmtTime, fmtDuration: fmtDuration, copy: copy, download: download,
+      toast: toast, todayKey: todayKey, addMoyuSeconds: addMoyuSeconds
+    }
+  };
+})(window);
