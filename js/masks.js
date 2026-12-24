@@ -53,7 +53,7 @@
     el.className = 'fe-mask';
     el.innerHTML =
       '<div class="fe-dialog">' +
-        '<div class="fe-head"><span>📤 导出进度</span><span style="font-size:14px;color:#94a3b8">✕</span></div>' +
+        '<div class="fe-head"><span>' + esc(opts.title || '📤 导出进度') + '</span><span style="font-size:14px;color:#94a3b8">✕</span></div>' +
         '<div class="fe-body">' +
           '<div class="fe-file">文件：' + esc(filename) + '</div>' +
           '<div class="fe-bar"><i></i></div>' +
@@ -77,13 +77,52 @@
       paint();
       if (pct >= 100) {
         cancelFakeExport();
-        if (M.store.exportAutoOpen !== false) setTimeout(function () { M.openPanel(); }, 260);
+        if (opts.autoOpen !== false && M.store.exportAutoOpen !== false) setTimeout(function () { M.openPanel(); }, 260);
       }
     }, 190);
     el.querySelector('[data-fe-cancel]').addEventListener('click', cancelFakeExport);
   }
   M.fakeExport = fakeExport;
   M.cancelFakeExport = cancelFakeExport;
+
+  /* 纯伪装态下的「假动作」：不改动数据、不弹窗，仅让画面像有人在干活 */
+  function triggerIdleAction() {
+    if (!M.store.idleActivity) return;
+    if (M.isPanelOpen && M.isPanelOpen()) return;
+    var root = document.getElementById('mask-root');
+    if (!root) return;
+    var mask = currentMask;
+    if (mask === 'excel') {
+      var cells = root.querySelectorAll('.ex-grid td[data-cell]');
+      if (!cells.length) return;
+      var td = cells[M.util.rand(0, cells.length - 1)];
+      root.querySelectorAll('.ex-grid td.sel').forEach(function (x) { x.classList.remove('sel'); });
+      td.classList.add('sel');
+      var id = td.dataset.cell;
+      var nb = root.querySelector('#ex-namebox'), fi = root.querySelector('#ex-formulainput'), st = root.querySelector('#ex-selstat');
+      if (nb) nb.textContent = id;
+      if (fi) fi.value = td.textContent;
+      if (st) st.textContent = '选中：' + id;
+    } else if (mask === 'code') {
+      var pos = root.querySelector('#cd-pos');
+      if (pos) pos.textContent = '行 ' + M.util.rand(1, 26) + ', 列 ' + M.util.rand(1, 48);
+    } else if (mask === 'word') {
+      var sc = root.querySelector('.wd-scroll');
+      if (sc) sc.scrollTop = M.util.clamp(sc.scrollTop + M.util.rand(-24, 24), 0, sc.scrollHeight);
+      var wc = root.querySelector('#wd-count');
+      if (wc) wc.textContent = M.util.rand(1260, 1320).toLocaleString();
+    } else if (mask === 'mail') {
+      var items = root.querySelectorAll('#ml-list .ml-item');
+      if (items.length) items[M.util.rand(0, items.length - 1)].click();
+    } else if (mask === 'db') {
+      var timing = root.querySelector('#db-timing');
+      if (timing) timing.textContent = '执行耗时 ' + (0.02 + Math.random() * 0.16).toFixed(3) + 's · 返回 36 行';
+    } else if (mask === 'dashboard') {
+      var rf = root.querySelector('#ds-refresh');
+      if (rf) rf.textContent = nowTime();
+    }
+  }
+  M.triggerIdleAction = triggerIdleAction;
   function nowTime() {
     var d = new Date();
     return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
@@ -784,6 +823,7 @@ npm run dev
     bindStealth(root);
     M.favicon.apply(mask.id);
     currentMask = mask.id;
+    addTimer(triggerIdleAction, 4200);
     M.bus.emit('mask', mask.id);
   };
   M.getCurrentMask = function () { return currentMask; };

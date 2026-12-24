@@ -123,6 +123,7 @@
       '<div class="m-card" style="margin-top:12px"><b>关闭工作台 vs 一键保命（区别）</b>' +
         row('普通关闭：Alt + M / 右上角 ✕', '只收起工作台，回到当前伪装页；适合临时看一眼文档') +
         row('一键保命：Esc / Ctrl+Shift+M', '收起工作台 + 暂停所有游戏与计时 + 静态伪装标题与 favicon + 静默无提示') +
+        row('保命强度（设置中可调）', '轻度 / 深度（切回默认壳并模拟操作）/ 影帝（再加一段假同步进度条）') +
         row('物理保命：鼠标极速甩到左上角', '来不及按键时，把鼠标从屏幕中间快速甩到左上角即可触发（可在设置关闭）') +
       '</div>' +
       '<div class="m-card" style="margin-top:12px"><b>快捷键一览</b>' +
@@ -193,6 +194,12 @@
       '<div class="sd-section"><h4>保命机制</h4>' +
         '<label class="m-label">主保命快捷键（默认 Esc）</label><input class="m-input" id="set-escape" value="' + esc(s.escapeKey) + '" placeholder="Escape" />' +
         '<label class="m-label">备用保命快捷键</label><input class="m-input" id="set-backup" value="' + esc(s.backupKey) + '" placeholder="Ctrl+Shift+M" />' +
+        '<label class="m-label">保命强度</label><select class="m-select" id="set-escapelevel" style="width:100%">' +
+          '<option value="light"' + (s.escapeLevel === 'light' ? ' selected' : '') + '>轻度 · 只收起工作台</option>' +
+          '<option value="deep"' + (s.escapeLevel === 'deep' ? ' selected' : '') + '>深度 · 切回默认伪装并模拟正在操作</option>' +
+          '<option value="actor"' + (s.escapeLevel === 'actor' ? ' selected' : '') + '>影帝 · 再加一段「正在同步数据」假进度</option>' +
+        '</select>' +
+        '<div class="sd-row"><span>纯伪装态自动模拟「正在干活」</span><label class="m-switch"><input type="checkbox" id="set-idle"' + (s.idleActivity !== false ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>失焦自动切回伪装</span><label class="m-switch"><input type="checkbox" id="set-blur"' + (s.blurEscape ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>鼠标极速甩到左上角保命</span><label class="m-switch"><input type="checkbox" id="set-corner"' + (s.cornerEscape ? ' checked' : '') + '/><span></span></label></div>' +
         '<p class="m-hint">快捷键格式如 Esc / Ctrl+Q / Ctrl+Shift+M。部分企业浏览器会拦截按键或失焦事件，请勿将其作为唯一防线。</p>' +
@@ -224,6 +231,8 @@
     bind('set-favicon', 'change', updateMeta);
     bind('set-escape', 'change', function (e) { s.escapeKey = e.target.value.trim() || 'Escape'; M.save(); M.util.toast('已更新保命快捷键：' + M.hotkey.describe(s.escapeKey)); });
     bind('set-backup', 'change', function (e) { s.backupKey = e.target.value.trim() || 'Ctrl+Shift+M'; M.save(); });
+    bind('set-escapelevel', 'change', function (e) { s.escapeLevel = e.target.value; M.save(); });
+    bind('set-idle', 'change', function (e) { s.idleActivity = e.target.checked; M.save(); });
     bind('set-blur', 'change', function (e) { s.blurEscape = e.target.checked; M.save(); });
     bind('set-corner', 'change', function (e) { s.cornerEscape = e.target.checked; M.save(); });
     bind('set-wm', 'change', function (e) { s.watermark = e.target.checked; M.save(); M.mountMask(s.mask); renderNav(); });
@@ -313,8 +322,21 @@
   function togglePanel() { if (isPanelOpen()) closePanel(); else openPanel(); }
   function escape() {
     if (M.cancelFakeExport) M.cancelFakeExport();
-    if (!state.open && !state.minimized && drawer.classList.contains('hidden')) return;
+    var wasOpen = state.open || state.minimized || !drawer.classList.contains('hidden');
     closePanel();
+    var level = M.store.escapeLevel || 'light';
+    if (level === 'deep' || level === 'actor') {
+      var target = M.store.mask || 'excel';
+      if (M.getCurrentMask() !== target) M.mountMask(target);
+      if (M.triggerIdleAction) M.triggerIdleAction();
+    }
+    if (level === 'actor' && wasOpen && M.fakeExport) {
+      M.fakeExport({
+        title: '🔄 正在同步数据',
+        filename: (M.masks[M.getCurrentMask()] || {}).title || '业务数据同步',
+        autoOpen: false
+      });
+    }
   }
   M.openPanel = openPanel;
   M.closePanel = closePanel;
