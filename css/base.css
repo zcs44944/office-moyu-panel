@@ -99,6 +99,12 @@ button { cursor: pointer; }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 ::-webkit-scrollbar-track { background: transparent; }
 
+/* 可编辑清单标签（今天吃什么等） */
+.eat-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 210px; overflow-y: auto; }
+.eat-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 9px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); font-size: 12px; color: var(--text); }
+.eat-tag button { border: none; background: transparent; color: var(--muted); font-size: 14px; line-height: 1; padding: 0 2px; border-radius: 50%; }
+.eat-tag button:hover { color: #dc2626; background: #fee2e2; }
+
 /* ===== 工作台暗色主题：变量仅作用于浮层，伪装壳始终保持原样 ===== */
 body.moyu-dark #moyu-panel,
 body.moyu-dark .cmd-overlay {
