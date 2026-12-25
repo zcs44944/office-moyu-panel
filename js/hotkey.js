@@ -63,21 +63,26 @@
     if (document.hidden && M.store.blurEscape && M.isPanelOpen()) M.escape();
   });
 
-  // 鼠标极速甩到左上角触发（老板靠近时的物理保命）
-  var last = null, cooldown = 0;
+  // 鼠标极速甩到左上角触发（基于最近 450ms 轨迹窗口，兼顾灵敏度与防误触）
+  var trail = [], cooldown = 0;
   window.addEventListener('mousemove', function (e) {
-    if (!M.store.cornerEscape) return;
+    if (!M.store.cornerEscape) { trail = []; return; }
     var now = Date.now();
-    if (now < cooldown) { last = { x: e.clientX, y: e.clientY, t: now }; return; }
-    if (last && e.clientX <= 46 && e.clientY <= 46) {
-      var dt = now - last.t;
-      var dist = Math.hypot(e.clientX - last.x, e.clientY - last.y);
-      if (dt < 300 && dist > 320 && last.x + last.y > 320) {
-        cooldown = now + 2500;
-        M.escape();
-      }
+    if (now < cooldown) { trail = []; return; }
+    trail.push({ x: e.clientX, y: e.clientY, t: now });
+    trail = trail.filter(function (p) { return now - p.t <= 450; });
+    if (trail.length > 60) trail.shift();
+    if (e.clientX > 60 || e.clientY > 60) return;
+    var fired = trail.some(function (p) {
+      var dt = now - p.t;
+      var dist = Math.hypot(e.clientX - p.x, e.clientY - p.y);
+      return dt >= 40 && dt <= 400 && dist > 420 && dist / dt > 1.4;
+    });
+    if (fired) {
+      cooldown = now + 2500;
+      trail = [];
+      M.escape();
     }
-    last = { x: e.clientX, y: e.clientY, t: now };
   });
 
   M.hotkey = { parse: parse, match: match, describe: describe };
