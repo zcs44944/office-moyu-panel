@@ -131,6 +131,25 @@
     setTimeout(function () { el.remove(); }, 2200);
   }
 
+  // 游戏存档器：节流写入 + 卸载时强制落盘，保证 Esc 保命／刷新后能续局
+  function gameSave(id) {
+    var key = id + ':save';
+    var pending = null, timer = null;
+    function flush() {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (pending !== null) { safeSet(key, pending); pending = null; }
+    }
+    return {
+      load: function () { return safeGet(key, null); },
+      save: function (data) {
+        pending = data;
+        if (!timer) timer = setTimeout(flush, 300);
+      },
+      flush: flush,
+      clear: function () { if (timer) { clearTimeout(timer); timer = null; } pending = null; safeRemove(key); }
+    };
+  }
+
   // 统一的模块运行上下文（游戏与工具都拿到一致的 API）
   function makeCtx() {
     return {
@@ -138,6 +157,7 @@
       save: safeSet,
       load: safeGet,
       remove: safeRemove,
+      gameSave: gameSave,
       esc: esc,
       toast: toast,
       copy: copy,

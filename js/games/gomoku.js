@@ -6,7 +6,9 @@
   M.registerGame({
     id: 'gomoku', name: '五子棋', icon: '⚫', desc: '双人博弈或挑战简单 AI',
     mount: function (parent, ctx) {
-      var ai = true, board, moves, turn, winner, busy = false;
+      var saver = ctx.gameSave('gomoku'), saved = saver.load();
+      var ai = true, board, moves, turn, winner, busy = false, destroyed = false;
+      function snapshot() { return { board: board, moves: moves, turn: turn, winner: winner, ai: ai }; }
       var sh = M.gameShell(parent,
         '<div class="m-row"><button class="m-btn sm" id="gm-mode">对手：AI</button><span>当前：<b data-turn>● 黑棋</b></span></div>' +
         '<div class="m-row"><button class="m-btn sm" id="gm-undo">↩ 悔棋</button><button class="m-btn sm" id="gm-restart">重开</button></div>',
@@ -96,14 +98,14 @@
         if (checkWin(r, c, turn)) { winner = turn; ctx.audio.win(); }
         else if (moves.length === N * N) winner = 3;
         else turn = 3 - turn;
-        updateHud(); draw();
+        updateHud(); draw(); saver.save(snapshot());
         if (ai && !winner && turn === 2 && !busy) {
-          busy = true; setTimeout(function () { busy = false; aiMove(); }, 180);
+          busy = true; setTimeout(function () { busy = false; if (!destroyed) aiMove(); }, 180);
         }
       }
       function reset() {
         board = Array.from({ length: N }, function () { return new Array(N).fill(0); });
-        moves = []; turn = 1; winner = 0; busy = false; updateHud(); draw();
+        moves = []; turn = 1; winner = 0; busy = false; updateHud(); draw(); saver.save(snapshot());
       }
       canvas.addEventListener('click', function (e) {
         if (winner || (ai && turn === 2)) return;
@@ -122,11 +124,19 @@
         for (var i = 0; i < steps && moves.length; i++) {
           var p = moves.pop(); board[p[0]][p[1]] = 0; turn = 1; winner = 0;
         }
-        updateHud(); draw();
+        updateHud(); draw(); saver.save(snapshot());
       });
       sh.hud.querySelector('#gm-restart').addEventListener('click', reset);
-      reset();
-      return function () {};
+      if (saved && Array.isArray(saved.board) && saved.board.length === N && Array.isArray(saved.moves)) {
+        board = saved.board; moves = saved.moves; turn = saved.turn || 1;
+        winner = saved.winner || 0; ai = saved.ai !== false; busy = false;
+        sh.hud.querySelector('#gm-mode').textContent = '对手：' + (ai ? 'AI' : '双人');
+        updateHud(); draw();
+        if (ai && !winner && turn === 2) {
+          busy = true; setTimeout(function () { busy = false; if (!destroyed) aiMove(); }, 180);
+        }
+      } else reset();
+      return function () { destroyed = true; saver.flush(); };
     }
   });
 })(window.Moyu);

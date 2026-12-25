@@ -24,6 +24,7 @@
   M.registerGame({
     id: 'tetris', name: '俄罗斯方块', icon: '🧱', desc: '经典下落消除，旋转与预览',
     mount: function (parent, ctx) {
+      var saver = ctx.gameSave('tetris'), saved = saver.load();
       var best = ctx.load('tetris:best', 0);
       var sh = M.gameShell(parent,
         '<div class="m-row"><span>得分 <b data-score>0</b></span><span>等级 <b data-level>1</b></span><span>消除 <b data-lines>0</b></span><span>最高 <b data-best>' + best + '</b></span></div>' +
@@ -37,6 +38,9 @@
       box.appendChild(canvas); box.appendChild(side); sh.board.appendChild(box);
       var g = canvas.getContext('2d'), gn = side.querySelector('canvas').getContext('2d');
       var grid, cur, next, score, lines, level, paused, dead, timer;
+      function snapshot() {
+        return { grid: grid, cur: cur, next: next, score: score, lines: lines, level: level, paused: paused, dead: dead };
+      }
 
       function makePiece() { var s = M.util.pick(SHAPES); return { m: s.m.map(function (r) { return r.slice(); }), c: s.c, x: 3, y: -1 }; }
       function collides(p, dx, dy, m) {
@@ -65,10 +69,10 @@
         } else ctx.audio.click();
         cur = next; next = makePiece();
         if (collides(cur, 0, 0)) dead = true;
-        updateHud(); draw();
+        updateHud(); draw(); saver.save(snapshot());
         if (dead) { ctx.audio.fail(); drawOverlay('游戏结束'); }
       }
-      function step() { if (paused || dead) return; if (!collides(cur, 0, 1)) cur.y++; else lock(); draw(); }
+      function step() { if (paused || dead) return; if (!collides(cur, 0, 1)) { cur.y++; saver.save(snapshot()); } else lock(); draw(); }
       function updateHud() {
         sh.hud.querySelector('[data-score]').textContent = score;
         sh.hud.querySelector('[data-level]').textContent = level;
@@ -109,13 +113,13 @@
         cur = makePiece(); next = makePiece();
         var o = box.querySelector('.tt-overlay'); if (o) o.remove();
         sh.hud.querySelector('#tt-pause').textContent = '暂停';
-        restartTimer(); updateHud(); draw();
+        restartTimer(); updateHud(); draw(); saver.save(snapshot());
       }
       function onKey(e) {
         if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
         var k = e.key.toLowerCase();
         if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].indexOf(k) >= 0) e.preventDefault();
-        if (paused || dead) { if (k === 'p') { paused = false; draw(); sh.hud.querySelector('#tt-pause').textContent = '暂停'; } return; }
+        if (paused || dead) { if (k === 'p') { paused = false; draw(); sh.hud.querySelector('#tt-pause').textContent = '暂停'; saver.save(snapshot()); } return; }
         if (k === 'arrowleft' || k === 'a') { if (!collides(cur, -1, 0)) cur.x--; }
         else if (k === 'arrowright' || k === 'd') { if (!collides(cur, 1, 0)) cur.x++; }
         else if (k === 'arrowdown' || k === 's') { if (!collides(cur, 0, 1)) cur.y++; else lock(); }
@@ -127,17 +131,24 @@
         } else if (k === ' ') {
           while (!collides(cur, 0, 1)) cur.y++; lock();
         } else if (k === 'p') { paused = true; sh.hud.querySelector('#tt-pause').textContent = '继续'; }
-        draw();
+        draw(); saver.save(snapshot());
         if (score > best) { best = score; ctx.save('tetris:best', best); updateHud(); }
       }
       document.addEventListener('keydown', onKey);
       sh.hud.querySelector('#tt-pause').addEventListener('click', function () {
         if (dead) return; paused = !paused;
-        this.textContent = paused ? '继续' : '暂停'; draw();
+        this.textContent = paused ? '继续' : '暂停'; draw(); saver.save(snapshot());
       });
       sh.hud.querySelector('#tt-restart').addEventListener('click', reset);
-      reset();
-      return function () { if (timer) clearInterval(timer); document.removeEventListener('keydown', onKey); };
+      if (saved && Array.isArray(saved.grid) && saved.grid.length === ROWS && saved.cur && saved.next) {
+        grid = saved.grid; cur = saved.cur; next = saved.next;
+        score = saved.score || 0; lines = saved.lines || 0; level = saved.level || 1;
+        paused = !!saved.paused; dead = !!saved.dead;
+        sh.hud.querySelector('#tt-pause').textContent = paused ? '继续' : '暂停';
+        restartTimer(); updateHud(); draw();
+        if (dead) drawOverlay('游戏结束');
+      } else reset();
+      return function () { saver.flush(); if (timer) clearInterval(timer); document.removeEventListener('keydown', onKey); };
     }
   });
 })(window.Moyu);

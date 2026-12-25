@@ -32,7 +32,9 @@
   M.registerGame({
     id: 'tictactoe', name: '井字棋', icon: '⭕', desc: '三连棋，支持无敌 AI 与双人',
     mount: function (parent, ctx) {
-      var mode = 'ai', hard = true, board, turn, res, score = { X: 0, O: 0, D: 0 };
+      var saver = ctx.gameSave('tictactoe'), saved = saver.load();
+      var mode = 'ai', hard = true, board, turn, res, score = { X: 0, O: 0, D: 0 }, destroyed = false;
+      function snapshot() { return { board: board, turn: turn, res: res, score: score, mode: mode, hard: hard }; }
       var sh = M.gameShell(parent,
         '<div class="m-row"><button class="m-btn sm" id="t3-mode">对手：AI</button><button class="m-btn sm" id="t3-hard">难度：无敌</button></div>' +
         '<div class="m-row"><span>状态 <b data-status>轮到你 (X)</b></span><span>比分 <b data-score>0 : 0 : 0</b></span><button class="m-btn sm" id="t3-reset">重开</button></div>',
@@ -56,16 +58,16 @@
         res = winnerOf(board);
         if (res) {
           score[res.who]++; ctx.audio[res.who === 'D' ? 'tick' : 'win']();
-          render(); return;
+          render(); saver.save(snapshot()); return;
         }
         turn = turn === 'X' ? 'O' : 'X';
-        render();
+        render(); saver.save(snapshot());
         if (mode === 'ai' && turn === 'O' && !res) {
-          setTimeout(aiTurn, 220);
+          setTimeout(function () { if (!destroyed) aiTurn(); }, 220);
         }
       }
       function aiTurn() {
-        if (res) return;
+        if (res || destroyed) return;
         var empty = [];
         for (var i = 0; i < 9; i++) if (!board[i]) empty.push(i);
         if (!empty.length) return;
@@ -91,7 +93,7 @@
         }
         place(pick);
       }
-      function reset() { board = new Array(9).fill(''); turn = 'X'; res = null; render(); }
+      function reset() { board = new Array(9).fill(''); turn = 'X'; res = null; render(); saver.save(snapshot()); }
       grid.addEventListener('click', function (e) {
         var b = e.target.closest('[data-i]'); if (!b) return;
         place(+b.dataset.i);
@@ -103,8 +105,16 @@
         hard = !hard; e.target.textContent = '难度：' + (hard ? '无敌' : '简单'); reset();
       });
       sh.hud.querySelector('#t3-reset').addEventListener('click', reset);
-      reset();
-      return function () {};
+      if (saved && Array.isArray(saved.board) && saved.board.length === 9) {
+        board = saved.board; turn = saved.turn || 'X'; res = saved.res || null;
+        score = saved.score || { X: 0, O: 0, D: 0 };
+        mode = saved.mode || 'ai'; hard = saved.hard !== false;
+        sh.hud.querySelector('#t3-mode').textContent = '对手：' + (mode === 'ai' ? 'AI' : '双人');
+        sh.hud.querySelector('#t3-hard').textContent = '难度：' + (hard ? '无敌' : '简单');
+        render();
+        if (mode === 'ai' && turn === 'O' && !res) setTimeout(function () { if (!destroyed) aiTurn(); }, 220);
+      } else reset();
+      return function () { destroyed = true; saver.flush(); };
     }
   });
 })(window.Moyu);

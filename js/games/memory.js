@@ -12,7 +12,16 @@
   M.registerGame({
     id: 'memory', name: '记忆翻牌', icon: '🃏', desc: '4x4 配对，记性与手速',
     mount: function (parent, ctx) {
+      var saver = ctx.gameSave('memory'), saved = saver.load();
       var best = ctx.load('memory:best', 0), deck, open = [], matched = 0, moves = 0, seconds = 0, timer = null, lock = false;
+      function snapshot() { return { deck: deck, open: open, matched: matched, moves: moves, seconds: seconds }; }
+      function startTimer() {
+        stopTimer();
+        timer = setInterval(function () {
+          seconds++; var el = sh.hud.querySelector('[data-time]'); if (el) el.textContent = ctx.fmtTime(seconds);
+          saver.save(snapshot());
+        }, 1000);
+      }
       var sh = M.gameShell(parent,
         '<div class="m-row"><span>步数 <b data-moves>0</b></span><span>用时 <b data-time>00:00</b></span><span>最佳 <b data-best>' + (best || '—') + '</b> 步</span></div>' +
         '<div class="m-row"><button class="m-btn sm" id="mm-restart">重开</button></div>',
@@ -31,8 +40,7 @@
       function reset() {
         stopTimer(); lock = false; open = []; matched = 0; moves = 0; seconds = 0;
         deck = ctx.shuffle(ICONS.concat(ICONS)).map(function (icon) { return { icon: icon, matched: false }; });
-        timer = setInterval(function () { seconds++; var el = sh.hud.querySelector('[data-time]'); if (el) el.textContent = ctx.fmtTime(seconds); }, 1000);
-        render();
+        startTimer(); render(); saver.save(snapshot());
       }
       grid.addEventListener('click', function (e) {
         var b = e.target.closest('[data-i]'); if (!b || lock) return;
@@ -49,16 +57,21 @@
               if (!best || moves < best) { best = moves; ctx.save('memory:best', best); }
               ctx.toast('全部配对！' + moves + ' 步，用时 ' + ctx.fmtTime(seconds));
             }
-            render();
+            render(); saver.save(snapshot());
           } else {
             lock = true;
-            setTimeout(function () { open = []; lock = false; render(); }, 650);
+            setTimeout(function () { open = []; lock = false; render(); saver.save(snapshot()); }, 650);
           }
-        }
+        } else saver.save(snapshot());
       });
       sh.hud.querySelector('#mm-restart').addEventListener('click', reset);
-      reset();
-      return stopTimer;
+      if (saved && Array.isArray(saved.deck) && saved.deck.length === ICONS.length * 2) {
+        deck = saved.deck; open = Array.isArray(saved.open) ? saved.open.slice(0, 1) : [];
+        matched = saved.matched || 0; moves = saved.moves || 0; seconds = saved.seconds || 0;
+        render();
+        if (matched < ICONS.length) startTimer();
+      } else reset();
+      return function () { saver.flush(); stopTimer(); };
     }
   });
 })(window.Moyu);

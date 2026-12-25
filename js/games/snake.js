@@ -6,9 +6,13 @@
   M.registerGame({
     id: 'snake', name: '贪吃蛇', icon: '🐍', desc: '经典贪吃蛇，支持穿墙与速度调节',
     mount: function (parent, ctx) {
+      var saver = ctx.gameSave('snake'), saved = saver.load();
       var speed = 130, wrap = false, snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 };
       var food = null, score = 0, best = ctx.load('snake:best', 0), paused = false, dead = false;
       var raf = null, last = 0, acc = 0;
+      function snapshot() {
+        return { snake: snake, dir: dir, nextDir: nextDir, food: food, score: score, speed: speed, wrap: wrap, paused: paused, dead: dead };
+      }
       var sh = M.gameShell(parent,
         '<div class="m-row"><span>得分 <b data-score>0</b></span><span>最高 <b data-best>' + best + '</b></span></div>' +
         '<div class="m-row"><select class="m-select sm" id="sn-speed"><option value="190">慢</option><option value="130" selected>中</option><option value="85">快</option></select>' +
@@ -26,12 +30,16 @@
         }
         return { x: 0, y: 0 };
       }
+      function syncHud() {
+        sh.hud.querySelector('[data-score]').textContent = score;
+        sh.hud.querySelector('#sn-speed').value = String(speed);
+        sh.hud.querySelector('#sn-wrap').textContent = '穿墙：' + (wrap ? '开' : '关');
+      }
       function reset() {
         snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
         dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 };
         food = placeFood(); score = 0; paused = false; dead = false; acc = 0; last = 0;
-        sh.hud.querySelector('[data-score]').textContent = 0;
-        draw();
+        syncHud(); draw(); saver.save(snapshot());
       }
       function step() {
         dir = nextDir;
@@ -48,9 +56,10 @@
           food = placeFood();
           sh.hud.querySelector('[data-score]').textContent = score;
         }
+        saver.save(snapshot());
       }
       function die() {
-        dead = true; ctx.audio.fail(); draw();
+        dead = true; ctx.audio.fail(); draw(); saver.save(snapshot());
       }
       function draw() {
         g.fillStyle = '#0f172a'; g.fillRect(0, 0, canvas.width, canvas.height);
@@ -88,19 +97,24 @@
           e.preventDefault();
           var n = map[k];
           if (n[0] !== -dir.x || n[1] !== -dir.y) nextDir = { x: n[0], y: n[1] };
-        } else if (k === ' ') { e.preventDefault(); paused = !paused; draw(); }
+        } else if (k === ' ') { e.preventDefault(); paused = !paused; draw(); saver.save(snapshot()); }
         else if (k === 'r') { reset(); }
       }
       document.addEventListener('keydown', onKey);
-      sh.hud.querySelector('#sn-speed').addEventListener('change', function (e) { speed = +e.target.value; });
+      sh.hud.querySelector('#sn-speed').addEventListener('change', function (e) { speed = +e.target.value; saver.save(snapshot()); });
       sh.hud.querySelector('#sn-wrap').addEventListener('click', function (e) {
-        wrap = !wrap; e.target.textContent = '穿墙：' + (wrap ? '开' : '关');
+        wrap = !wrap; e.target.textContent = '穿墙：' + (wrap ? '开' : '关'); saver.save(snapshot());
       });
-      sh.hud.querySelector('#sn-pause').addEventListener('click', function () { paused = !paused; draw(); });
+      sh.hud.querySelector('#sn-pause').addEventListener('click', function () { paused = !paused; draw(); saver.save(snapshot()); });
       sh.hud.querySelector('#sn-restart').addEventListener('click', reset);
-      reset();
+      if (saved && Array.isArray(saved.snake) && saved.snake.length && saved.food) {
+        snake = saved.snake; dir = saved.dir || dir; nextDir = saved.nextDir || dir;
+        food = saved.food; score = saved.score || 0; speed = saved.speed || 130;
+        wrap = !!saved.wrap; paused = !!saved.paused; dead = !!saved.dead;
+        syncHud(); draw();
+      } else reset();
       raf = requestAnimationFrame(loop);
-      return function () { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); };
+      return function () { saver.flush(); cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); };
     }
   });
 })(window.Moyu);

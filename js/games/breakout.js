@@ -7,6 +7,7 @@
   M.registerGame({
     id: 'breakout', name: '打砖块', icon: '🧨', desc: '经典弹球消砖，解压向',
     mount: function (parent, ctx) {
+      var saver = ctx.gameSave('breakout'), saved = saver.load();
       var best = ctx.load('breakout:best', 0);
       var sh = M.gameShell(parent,
         '<div class="m-row"><span>得分 <b data-score>0</b></span><span>关卡 <b data-level>1</b></span><span>生命 <b data-life>♥♥♥</b></span><span>最高 <b data-best>' + best + '</b></span></div>' +
@@ -16,6 +17,9 @@
       sh.board.appendChild(canvas);
       var g = canvas.getContext('2d');
       var paddle, ball, bricks, score, life, level, paused, dead, launched, raf, keys = {};
+      function snapshot() {
+        return { paddle: paddle, ball: ball, bricks: bricks, score: score, life: life, level: level, paused: paused, dead: dead, launched: launched };
+      }
 
       function buildBricks() {
         var arr = [];
@@ -61,6 +65,7 @@
           ball.vx = (Math.random() < .5 ? -1 : 1) * sp * 0.7;
           ball.vy = -sp;
         }
+        saver.save(snapshot());
       }
       function step() {
         if (paused || dead) return;
@@ -94,18 +99,19 @@
           level++; bricks = buildBricks(); ctx.audio.win(); resetBall(); updateHud();
         }
         draw();
+        if (launched) saver.save(snapshot());
       }
       function reset() {
         score = 0; life = 3; level = 1; paused = false; dead = false;
         bricks = buildBricks(); resetBall(); updateHud();
-        sh.hud.querySelector('#bo-pause').textContent = '暂停'; draw();
+        sh.hud.querySelector('#bo-pause').textContent = '暂停'; draw(); saver.save(snapshot());
       }
       function onKey(e) {
         var k = e.key.toLowerCase();
         if (k === 'arrowleft' || k === 'a') keys.left = true;
         if (k === 'arrowright' || k === 'd') keys.right = true;
         if (k === ' ') { e.preventDefault(); launch(); }
-        if (k === 'p') { paused = !paused; sh.hud.querySelector('#bo-pause').textContent = paused ? '继续' : '暂停'; draw(); }
+        if (k === 'p') { paused = !paused; sh.hud.querySelector('#bo-pause').textContent = paused ? '继续' : '暂停'; draw(); saver.save(snapshot()); }
       }
       function onKeyUp(e) {
         var k = e.key.toLowerCase();
@@ -123,13 +129,19 @@
       canvas.addEventListener('mousemove', onMouse);
       canvas.addEventListener('click', function () { if (dead) reset(); else launch(); });
       sh.hud.querySelector('#bo-pause').addEventListener('click', function () {
-        paused = !paused; this.textContent = paused ? '继续' : '暂停'; draw();
+        paused = !paused; this.textContent = paused ? '继续' : '暂停'; draw(); saver.save(snapshot());
       });
       sh.hud.querySelector('#bo-restart').addEventListener('click', reset);
-      reset();
+      if (saved && Array.isArray(saved.bricks) && saved.paddle && saved.ball) {
+        paddle = saved.paddle; ball = saved.ball; bricks = saved.bricks;
+        score = saved.score || 0; life = saved.life || 0; level = saved.level || 1;
+        paused = !!saved.paused; dead = !!saved.dead; launched = !!saved.launched;
+        sh.hud.querySelector('#bo-pause').textContent = paused ? '继续' : '暂停';
+        updateHud(); draw();
+      } else reset();
       raf = requestAnimationFrame(function loop() { raf = requestAnimationFrame(loop); step(); });
       return function () {
-        cancelAnimationFrame(raf);
+        saver.flush(); cancelAnimationFrame(raf);
         document.removeEventListener('keydown', onKey);
         document.removeEventListener('keyup', onKeyUp);
       };
