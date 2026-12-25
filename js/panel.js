@@ -216,6 +216,7 @@
         '<div class="sd-row"><span>安静模式（久无操作降低动作频率）</span><label class="m-switch"><input type="checkbox" id="set-quiet"' + (s.quietMode !== false ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>失焦自动切回伪装</span><label class="m-switch"><input type="checkbox" id="set-blur"' + (s.blurEscape ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>鼠标极速甩到左上角保命</span><label class="m-switch"><input type="checkbox" id="set-corner"' + (s.cornerEscape ? ' checked' : '') + '/><span></span></label></div>' +
+        '<div class="sd-row"><span>多标签页同步伪装与保命</span><label class="m-switch"><input type="checkbox" id="set-tabsync"' + (s.tabSync !== false ? ' checked' : '') + '/><span></span></label></div>' +
         '<p class="m-hint">快捷键格式如 Esc / Ctrl+Q / Ctrl+Shift+M。部分企业浏览器会拦截按键或失焦事件，请勿将其作为唯一防线。</p>' +
       '</div>' +
       '<div class="sd-section"><h4>外观与声音</h4>' +
@@ -270,6 +271,7 @@
     bind('set-quiet', 'change', function (e) { s.quietMode = e.target.checked; M.save(); });
     bind('set-blur', 'change', function (e) { s.blurEscape = e.target.checked; M.save(); });
     bind('set-corner', 'change', function (e) { s.cornerEscape = e.target.checked; M.save(); });
+    bind('set-tabsync', 'change', function (e) { s.tabSync = e.target.checked; M.save(); });
     bind('set-wm', 'change', function (e) { s.watermark = e.target.checked; M.save(); M.mountMask(s.mask); renderNav(); });
     bind('set-wmtext', 'change', function (e) { s.watermarkText = e.target.value.trim(); M.save(); M.mountMask(s.mask); });
     bind('set-winstyle', 'change', function (e) { s.windowStyle = e.target.value; applyWindowStyle(); M.save(); });
