@@ -6,6 +6,7 @@
     mask: 'excel',
     customTitle: '',
     customFavicon: '',
+    customMask: null,     // { img: dataURL, title: string } 用户上传的自定义伪装截图
     watermark: true,
     watermarkText: '内部业务资料 · 请勿外传',
     escapeKey: 'Escape',
@@ -76,7 +77,7 @@
     emit: function (evt, data) { (listeners[evt] || []).forEach(function (fn) { try { fn(data); } catch (e) { console.error(e); } }); }
   };
 
-  function save() { safeSet('config', store); bus.emit('config', store); }
+  function save() { var ok = safeSet('config', store); bus.emit('config', store); return ok; }
   function todayKey() {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

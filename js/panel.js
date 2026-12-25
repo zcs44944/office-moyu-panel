@@ -162,7 +162,7 @@
         row('↑ ↑ ↓ ↓ ← → ← → B A', 'Konami 彩蛋：「老板来了」模拟器') +
       '</div>' +
       '<div class="m-card" style="margin-top:12px"><b>伪装与设置</b>' +
-        row('左侧「快速切换伪装」', '7 套外壳一键切换：Excel / VS Code / Word / Outlook / 日志 / 数据库 / BI 看板') +
+        row('左侧「快速切换伪装」', '7 套内置外壳一键切换：Excel / VS Code / Word / Outlook / 日志 / 数据库 / BI 看板；还可上传自定义截图') +
         row('伪装页「导出报表」按钮', '弹出逼真导出进度条，走完顺势呼出工作台；Esc 会安全取消') +
         row('左侧「摸鱼记录」', '今日/累计时长、14 天趋势、14 个本地成就徽章（静默解锁，不弹窗）') +
         row('左侧「偏好设置」', '自定义标题、favicon、水印、快捷键、保命强度、音效、透明度') +
@@ -213,10 +213,17 @@
     stage.innerHTML = '<div class="tool-wrap settings-page">' +
       '<div class="sd-section"><h4>伪装外壳</h4>' +
         '<label class="m-label">默认伪装界面</label><select class="m-select" id="set-mask" style="width:100%">' +
-          Object.keys(M.masks).map(function (id) {
+          Object.keys(M.masks).filter(function (id) {
+            return id !== 'custom' || (s.customMask && s.customMask.img);
+          }).map(function (id) {
             return '<option value="' + id + '"' + (s.mask === id ? ' selected' : '') + '>' + M.masks[id].icon + ' ' + esc(M.masks[id].name) + '</option>';
           }).join('') + '</select>' +
         '<p class="m-hint">' + esc(M.masks[s.mask] ? M.masks[s.mask].desc : '') + '</p>' +
+        '<div class="m-row"><input type="file" id="set-customimg" accept="image/*" class="hidden" />' +
+          '<button class="m-btn sm" id="set-upload">🖼 上传自定义伪装截图</button>' +
+          (s.customMask && s.customMask.img ? '<button class="m-btn danger sm" id="set-clearimg">清除自定义壳</button>' : '') +
+        '</div>' +
+        '<p class="m-hint">上传一张真实工作界面截图，自动压缩后存到本机，作为「自定义截图」伪装壳；右下角热区或 Alt+M 可召唤工作台。</p>' +
         '<label class="m-label">自定义浏览器标签标题（留空则用伪装壳默认）</label>' +
         '<input class="m-input" id="set-title" style="width:100%" value="' + esc(s.customTitle) + '" placeholder="例如：2026年度预算执行情况.xlsx" />' +
         '<label class="m-label">自定义 favicon 图片地址（留空则用内置图标）</label>' +
@@ -292,6 +299,40 @@
 
     function bind(id, evt, fn) { var el = document.getElementById(id); if (el) el.addEventListener(evt, fn); }
     bind('set-mask', 'change', function (e) { switchMask(e.target.value); renderNav(); });
+    bind('set-upload', 'click', function () { document.getElementById('set-customimg').click(); });
+    bind('set-customimg', 'change', function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      try {
+        var fr = new FileReader();
+        fr.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var scale = Math.min(1, 1600 / img.width, 1000 / img.height);
+            var c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            var url = c.toDataURL('image/webp', 0.82);
+            if (url.indexOf('data:image/webp') !== 0) url = c.toDataURL('image/jpeg', 0.82);
+            var prev = s.customMask;
+            s.customMask = { img: url, title: f.name.replace(/\.[^.]+$/, '') };
+            if (!M.save()) { s.customMask = prev; M.util.toast('图片过大，超出本地存储空间，请换一张更小的截图'); return; }
+            M.mountMask('custom');
+            openSettings(); renderNav();
+            M.util.toast('已设为自定义伪装壳（' + Math.round(url.length / 1024) + ' KB）');
+          };
+          img.onerror = function () { M.util.toast('图片解析失败，请换一张图片'); };
+          img.src = fr.result;
+        };
+        fr.onerror = function () { M.util.toast('图片读取失败，可能是浏览器权限限制'); };
+        fr.readAsDataURL(f);
+      } catch (err) { M.util.toast('文件读取受限，请改用本地服务打开'); }
+    });
+    bind('set-clearimg', 'click', function () {
+      s.customMask = null;
+      if (s.mask === 'custom') s.mask = 'excel';
+      M.save(); M.mountMask(s.mask); openSettings(); renderNav();
+      M.util.toast('已清除自定义伪装壳');
+    });
     function updateMeta() {
       s.customTitle = document.getElementById('set-title').value.trim();
       s.customFavicon = document.getElementById('set-favicon').value.trim();

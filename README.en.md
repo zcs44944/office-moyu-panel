@@ -180,7 +180,9 @@ Issues and PRs are welcome — new disguise shells, games, tools, or translation
 - [x] v1.5: excuse generator, fake-busy screenshot export, Konami easter egg
 - [x] v1.6: in-panel settings, Windows/macOS window chrome, maximize, sticky bubble, display manager, editable menu, screenshot tools
 - [x] v1.7: corner-flick fix, randomized idle actions & quiet mode, disguise draft persistence, multi-tab sync, scene presets, command aliases & history, hotkey conflict check, per-game save clearing
-- [ ] Future: custom screenshot disguise shell, fake loading states, PWA manifest, more shells & games
+- [x] v1.8: compatibility docs, fake loading states, PWA manifest, 3 more tools
+- [x] v1.9: custom screenshot disguise shell (upload, auto-compress, hotzone summon)
+- [ ] Future: more shells & games
 
 See [CHANGELOG.md](./CHANGELOG.md) for the full history.
 

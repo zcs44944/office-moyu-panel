@@ -888,7 +888,17 @@ npm run dev
     return function () {};
   }
 
+  function renderCustom(root) {
+    var cfg = M.store.customMask || {};
+    root.innerHTML = '<div class="mask-shell m-custom" style="background-image:url(&quot;' + (cfg.img || '') + '&quot;)">' +
+      '<div class="cm-hotzone" id="cm-hotzone" title="点击打开工作台"></div></div>' + watermark();
+    bindStealth(root);
+    addListener(root.querySelector('#cm-hotzone'), 'click', function () { M.openPanel(); });
+    return function () {};
+  }
+
   M.masks = {
+    custom: { id: 'custom', name: '自定义截图', icon: '🖼', title: '业务系统', desc: '上传一张工作界面截图作为伪装壳，右下角热区点击召唤', render: renderCustom },
     mail: { id: 'mail', name: 'Outlook 邮件客户端', icon: '📧', title: '收件箱 — Outlook', desc: '商务款 · 邮件列表/文件夹可切换、正文与新建邮件可编辑', render: renderMail },
     excel: { id: 'excel', name: 'Excel 经营报表', icon: '📗', title: '2026年度经营数据分析表.xlsx', desc: '大众款 · 单元格可选中、公式栏可编辑，输入 MOYU 回车打开工作台', render: renderExcel },
     code: { id: 'code', name: 'VS Code 代码编辑器', icon: '💻', title: 'report-portal — Visual Studio Code', desc: '程序员款 · 文件树可切换、代码可编辑、终端实时滚动', render: renderCode },
@@ -900,6 +910,7 @@ npm run dev
 
   M.mountMask = function (id) {
     destroy();
+    if (id === 'custom' && !(M.store.customMask && M.store.customMask.img)) id = 'excel';
     var mask = M.masks[id] || M.masks.excel;
     var root = document.getElementById('mask-root');
     cleanups = cleanups.concat(mask.render(root) || []);

@@ -21,7 +21,9 @@
     link.href = svgUrl(ICONS[maskId] || ICONS.excel);
   }
   function setTitle(maskId) {
-    document.title = M.store.customTitle || (M.masks[maskId] && M.masks[maskId].title) || '2026年度经营数据分析表.xlsx';
+    document.title = M.store.customTitle ||
+      (maskId === 'custom' && M.store.customMask && M.store.customMask.title) ||
+      (M.masks[maskId] && M.masks[maskId].title) || '2026年度经营数据分析表.xlsx';
   }
   function apply(maskId) { setForMask(maskId); setTitle(maskId); }
   M.favicon = { apply: apply, ICONS: ICONS, svgUrl: svgUrl };
