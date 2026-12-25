@@ -122,7 +122,9 @@
         try {
           var res = await new window.EyeDropper().open();
           render(res.sRGBHex); ctx.audio.click();
-        } catch (e) {}
+        } catch (e) {
+          if (e && e.name !== 'AbortError') ctx.toast('屏幕吸管调用失败，请改用 HEX 输入或色卡');
+        }
       });
       render('#2563EB');
       return function () {};

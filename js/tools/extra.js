@@ -50,22 +50,27 @@
           history = [];
           stage.innerHTML = ''; stage.appendChild(canvas);
         };
-        img.src = src;
+        img.onerror = function () { ctx.toast('图片读取失败，请换一张图片重试'); };
+        try { img.src = src; } catch (e) { ctx.toast('当前浏览器不支持载入该图片'); }
       }
       function loadFile(f) {
         if (!f || !/^image\//.test(f.type)) { ctx.toast('请选择图片文件'); return; }
-        var fr = new FileReader();
-        fr.onload = function () { loadImage(fr.result); };
-        fr.readAsDataURL(f);
+        try {
+          var fr = new FileReader();
+          fr.onload = function () { loadImage(fr.result); };
+          fr.onerror = function () { ctx.toast('文件读取失败，可能是浏览器权限限制'); };
+          fr.readAsDataURL(f);
+        } catch (e) { ctx.toast('文件读取受限，请改用粘贴截图'); }
       }
       function onPaste(e) {
         var items = e.clipboardData && e.clipboardData.items;
-        if (!items) return;
+        if (!items) { ctx.toast('剪贴板不可访问，请点「选择图片」载入'); return; }
         for (var i = 0; i < items.length; i++) {
           if (items[i].type.indexOf('image/') === 0) {
             e.preventDefault(); loadFile(items[i].getAsFile()); return;
           }
         }
+        ctx.toast('剪贴板中没有图片，请先截图或选择本地图片');
       }
       document.addEventListener('paste', onPaste);
       function pos(e) {
@@ -126,14 +131,15 @@
       });
       w.querySelector('#se-save').addEventListener('click', function () {
         if (!canvas) { ctx.toast('请先载入一张图片'); return; }
-        canvas.toBlob(function (blob) {
+        try { canvas.toBlob(function (blob) {
+          if (!blob) { ctx.toast('导出失败，请重试或换用本地服务打开'); return; }
           var a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = 'annotated-' + Date.now() + '.png';
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
           ctx.toast('已导出标注后的 PNG');
-        }, 'image/png');
+        }, 'image/png'); } catch (e) { ctx.toast('当前浏览器不支持导出图片，请改用本地服务打开'); }
       });
       return function () { drawing = false; document.removeEventListener('paste', onPaste); };
     }
@@ -166,33 +172,39 @@
       function fmt(n) { return n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB'; }
       function convert() {
         if (!srcImg) return;
-        var type = w.querySelector('#ic-type').value, q = +w.querySelector('#ic-q').value;
-        var c = document.createElement('canvas'); c.width = srcImg.naturalWidth; c.height = srcImg.naturalHeight;
-        c.getContext('2d').drawImage(srcImg, 0, 0);
-        c.toBlob(function (blob) {
-          if (!blob) return;
-          lastBlob = blob;
-          w.querySelector('#ic-after').textContent = fmt(blob.size);
-          w.querySelector('#ic-ratio').textContent = srcSize ? Math.max(0, Math.round((1 - blob.size / srcSize) * 100)) + '%' : '—';
-          w.querySelector('#ic-save').disabled = false;
-        }, type, q);
+        try {
+          var type = w.querySelector('#ic-type').value, q = +w.querySelector('#ic-q').value;
+          var c = document.createElement('canvas'); c.width = srcImg.naturalWidth; c.height = srcImg.naturalHeight;
+          c.getContext('2d').drawImage(srcImg, 0, 0);
+          c.toBlob(function (blob) {
+            if (!blob) { ctx.toast('当前浏览器不支持该格式转换，可换 WebP 或 JPEG'); return; }
+            lastBlob = blob;
+            w.querySelector('#ic-after').textContent = fmt(blob.size);
+            w.querySelector('#ic-ratio').textContent = srcSize ? Math.max(0, Math.round((1 - blob.size / srcSize) * 100)) + '%' : '—';
+            w.querySelector('#ic-save').disabled = false;
+          }, type, q);
+        } catch (e) { ctx.toast('图片转换失败，可能是浏览器策略限制'); }
       }
       function load(f) {
         if (!f || !/^image\//.test(f.type)) { ctx.toast('请选择图片文件'); return; }
         srcSize = f.size; srcName = f.name.replace(/\.[^.]+$/, '');
         w.querySelector('#ic-before').textContent = fmt(srcSize);
-        var fr = new FileReader();
-        fr.onload = function () {
-          var img = new Image();
-          img.onload = function () {
-            srcImg = img;
-            var box = w.querySelector('#ic-preview');
-            box.innerHTML = '<img src="' + fr.result + '" style="max-width:100%;max-height:220px;object-fit:contain" />';
-            convert();
+        try {
+          var fr = new FileReader();
+          fr.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              srcImg = img;
+              var box = w.querySelector('#ic-preview');
+              box.innerHTML = '<img src="' + fr.result + '" style="max-width:100%;max-height:220px;object-fit:contain" />';
+              convert();
+            };
+            img.onerror = function () { ctx.toast('图片解析失败，请换一张图片'); };
+            img.src = fr.result;
           };
-          img.src = fr.result;
-        };
-        fr.readAsDataURL(f);
+          fr.onerror = function () { ctx.toast('文件读取失败，可能是浏览器权限限制'); };
+          fr.readAsDataURL(f);
+        } catch (e) { ctx.toast('文件读取受限，请改用本地服务打开'); }
       }
       var drop = w.querySelector('#ic-drop');
       drop.addEventListener('click', function () { w.querySelector('#ic-file').click(); });
