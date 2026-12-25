@@ -12,6 +12,7 @@
     backupKey: 'Ctrl+Shift+M',
     escapeLevel: 'light', // light 轻度 / deep 深度 / actor 影帝模式
     idleActivity: true,   // 纯伪装态下自动模拟「正在干活」的微动作
+    quietMode: true,      // 长时间无操作后自动降频，避免机械节奏
     blurEscape: false,
     cornerEscape: true,
     sound: false,

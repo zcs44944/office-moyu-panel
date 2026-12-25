@@ -5,10 +5,12 @@
   var timers = [];
   var cleanups = [];
   var currentMask = null;
+  var idleTimeout = null, lastInput = Date.now();
 
   function addTimer(fn, ms) { var id = setInterval(fn, ms); timers.push(id); return id; }
   function addListener(el, evt, fn, opt) { el.addEventListener(evt, fn, opt); cleanups.push(function () { el.removeEventListener(evt, fn, opt); }); }
   function destroy() {
+    if (idleTimeout) { clearTimeout(idleTimeout); idleTimeout = null; }
     timers.forEach(clearInterval); timers = [];
     cleanups.forEach(function (f) { try { f(); } catch (e) {} }); cleanups = [];
     cancelFakeExport();
@@ -124,6 +126,20 @@
     }
   }
   M.triggerIdleAction = triggerIdleAction;
+
+  // 随机间隔的微动作调度；长时间无操作进入安静模式降低频率，避免机械节奏
+  function scheduleIdle() {
+    if (idleTimeout) clearTimeout(idleTimeout);
+    var quiet = M.store.quietMode !== false && (Date.now() - lastInput > 120000);
+    var delay = (quiet ? 9000 : 3200) + Math.random() * (quiet ? 7000 : 5200);
+    idleTimeout = setTimeout(function () {
+      triggerIdleAction();
+      scheduleIdle();
+    }, delay);
+  }
+  ['mousemove', 'mousedown', 'keydown'].forEach(function (evt) {
+    window.addEventListener(evt, function () { lastInput = Date.now(); }, { passive: true });
+  });
   function nowTime() {
     var d = new Date();
     return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
@@ -824,7 +840,7 @@ npm run dev
     bindStealth(root);
     M.favicon.apply(mask.id);
     currentMask = mask.id;
-    addTimer(triggerIdleAction, 4200);
+    scheduleIdle();
     if (M.recordActivity) M.recordActivity('mask', mask.id);
     M.bus.emit('mask', mask.id);
   };

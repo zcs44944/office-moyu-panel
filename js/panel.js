@@ -213,6 +213,7 @@
           '<option value="actor"' + (s.escapeLevel === 'actor' ? ' selected' : '') + '>影帝 · 再加一段「正在同步数据」假进度</option>' +
         '</select>' +
         '<div class="sd-row"><span>纯伪装态自动模拟「正在干活」</span><label class="m-switch"><input type="checkbox" id="set-idle"' + (s.idleActivity !== false ? ' checked' : '') + '/><span></span></label></div>' +
+        '<div class="sd-row"><span>安静模式（久无操作降低动作频率）</span><label class="m-switch"><input type="checkbox" id="set-quiet"' + (s.quietMode !== false ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>失焦自动切回伪装</span><label class="m-switch"><input type="checkbox" id="set-blur"' + (s.blurEscape ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>鼠标极速甩到左上角保命</span><label class="m-switch"><input type="checkbox" id="set-corner"' + (s.cornerEscape ? ' checked' : '') + '/><span></span></label></div>' +
         '<p class="m-hint">快捷键格式如 Esc / Ctrl+Q / Ctrl+Shift+M。部分企业浏览器会拦截按键或失焦事件，请勿将其作为唯一防线。</p>' +
@@ -266,6 +267,7 @@
     bind('set-backup', 'change', function (e) { s.backupKey = e.target.value.trim() || 'Ctrl+Shift+M'; M.save(); });
     bind('set-escapelevel', 'change', function (e) { s.escapeLevel = e.target.value; M.save(); });
     bind('set-idle', 'change', function (e) { s.idleActivity = e.target.checked; M.save(); });
+    bind('set-quiet', 'change', function (e) { s.quietMode = e.target.checked; M.save(); });
     bind('set-blur', 'change', function (e) { s.blurEscape = e.target.checked; M.save(); });
     bind('set-corner', 'change', function (e) { s.cornerEscape = e.target.checked; M.save(); });
     bind('set-wm', 'change', function (e) { s.watermark = e.target.checked; M.save(); M.mountMask(s.mask); renderNav(); });
