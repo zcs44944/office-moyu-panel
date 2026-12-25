@@ -24,7 +24,7 @@ When someone walks past your desk, you don't need a "game site" — you need a s
 - **Zero dependencies, zero build**: No Node, no `npm install`, no bundler. Clone it and double-click `index.html` — works offline.
 - **7 convincing office shells**: Excel report, VS Code editor, Word spec, Outlook mail, server log console, SQL query panel, BI dashboard.
 - **Panic button first**: `Esc` instantly returns to a pure disguise, rewrites the browser tab title and favicon, and pauses games/audio — **silently, no toast**. Also supports custom hotkeys, blur-to-hide, and a flick-to-top-left-corner gesture.
-- **9 games + 23 real tools**: Minesweeper, Spider Solitaire, Snake, 2048, Tetris, Gomoku, Breakout, Memory, Tic-Tac-Toe — plus color picker, random lot, editable lunch menu, Pomodoro, screenshot annotation/mosaic, image compressor, quick replies, JSON/Cron/Regex tools, and more. Pick which items appear in your workstation.
+- **9 games + 26 real tools**: Minesweeper, Spider Solitaire, Snake, 2048, Tetris, Gomoku, Breakout, Memory, Tic-Tac-Toe — plus color picker, random lot, editable lunch menu, Pomodoro, screenshot annotation/mosaic, image compressor, quick replies, JSON/Cron/Regex tools, and more. Pick which items appear in your workstation.
 - **Fake "Export Report" action**: Click Export in Excel / Word / DB / BI to show a realistic progress dialog that hands you the workstation when it finishes. To an observer, you were exporting a report.
 - **Fork-friendly**: Plain modular JS; adding a shell, game, or tool is a single registration call. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
@@ -134,7 +134,7 @@ Subtle "doing work" micro-actions run automatically while disguised (cell select
 - [x] 2048 (undo, high score)
 - [x] Tetris / Gomoku (2P & AI) / Breakout / Memory / Tic-Tac-Toe (unbeatable AI)
 
-### Practical tools (23, 21 shown by default)
+### Practical tools (26, 24 shown by default)
 
 - [x] Screen color picker (EyeDropper API) + HEX/RGB/HSL + gradient generator
 - [x] Random lot cards / Lunch wheel
@@ -146,6 +146,7 @@ Subtle "doing work" micro-actions run automatically while disguised (cell select
 - [x] Image compressor / converter (WebP / JPEG / PNG with size comparison)
 - [x] Quick work replies (one-click copy, editable)
 - [x] Stopwatch & countdown timer
+- [x] Base64 image encoder/decoder, Markdown scratchpad preview, random test data generator
 - [x] 🎭 Fun (hidden by default): excuse generator, fake-busy screenshot (`Alt + S`)
 
 ### Panic & polish
