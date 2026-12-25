@@ -9,6 +9,8 @@
 [![Frontend Only](https://img.shields.io/badge/stack-Vanilla%20JS-orange.svg)](./js)
 [![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-2ea44f.svg)](https://pages.github.com/)
 
+[English](./README.en.md) · 简体中文
+
 > **免责声明**：本项目仅作为前端技术学习与趣味演示，**请勿在企业明令禁止休闲娱乐的工作场景使用，风险自行承担**。纯前端实现，无后端、无数据上传、无外部接口请求，所有配置与记录仅保存在浏览器 `localStorage`；它只做视觉伪装，无法防御正式审查。
 
 </div>
@@ -32,15 +34,22 @@
 
 ## 📷 效果预览
 
+<img src="docs/demo.gif" alt="office-moyu-panel 演示动画" width="800" />
+
+<details>
+<summary>查看静态截图对比</summary>
+
 **伪装状态（老板视角）**
 
 | Excel 经营报表 | VS Code 代码编辑器 |
 | --- | --- |
-| <img src="docs/preview-mask.png" alt="Excel 伪装效果" /> | <img src="docs/preview-code.png" alt="VS Code 伪装效果" /> |
+| <img src="docs/preview-mask.webp" alt="Excel 伪装效果" /> | <img src="docs/preview-code.webp" alt="VS Code 伪装效果" /> |
 
 | Outlook 邮件客户端 | 蜘蛛纸牌工作台（自己视角） |
 | --- | --- |
-| <img src="docs/preview-mail.png" alt="Outlook 伪装效果" /> | <img src="docs/preview-play.png" alt="蜘蛛纸牌工作台效果" /> |
+| <img src="docs/preview-mail.webp" alt="Outlook 伪装效果" /> | <img src="docs/preview-play.webp" alt="蜘蛛纸牌工作台效果" /> |
+
+</details>
 
 `Alt+M` 呼出工作台，`Esc` 瞬间切回上面的纯伪装界面（不弹任何提示）。
 
