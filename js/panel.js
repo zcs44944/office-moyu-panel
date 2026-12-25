@@ -232,6 +232,11 @@
         '</select>' +
         '<div class="sd-row"><span>纯伪装态自动模拟「正在干活」</span><label class="m-switch"><input type="checkbox" id="set-idle"' + (s.idleActivity !== false ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>安静模式（久无操作降低动作频率）</span><label class="m-switch"><input type="checkbox" id="set-quiet"' + (s.quietMode !== false ? ' checked' : '') + '/><span></span></label></div>' +
+        '<label class="m-label">假加载 / 同步状态</label><select class="m-select" id="set-fakeload" style="width:100%">' +
+          '<option value="off"' + (s.fakeLoading === false ? ' selected' : '') + '>关闭</option>' +
+          '<option value="low"' + (s.fakeLoading !== false && s.fakeLoadingRate !== 'normal' ? ' selected' : '') + '>低频（20~45 秒随机）</option>' +
+          '<option value="normal"' + (s.fakeLoading !== false && s.fakeLoadingRate === 'normal' ? ' selected' : '') + '>适中（10~20 秒随机）</option>' +
+        '</select>' +
         '<div class="sd-row"><span>失焦自动切回伪装</span><label class="m-switch"><input type="checkbox" id="set-blur"' + (s.blurEscape ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>鼠标极速甩到左上角保命</span><label class="m-switch"><input type="checkbox" id="set-corner"' + (s.cornerEscape ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>多标签页同步伪装与保命</span><label class="m-switch"><input type="checkbox" id="set-tabsync"' + (s.tabSync !== false ? ' checked' : '') + '/><span></span></label></div>' +
@@ -308,6 +313,11 @@
     bind('set-escapelevel', 'change', function (e) { s.escapeLevel = e.target.value; M.save(); });
     bind('set-idle', 'change', function (e) { s.idleActivity = e.target.checked; M.save(); });
     bind('set-quiet', 'change', function (e) { s.quietMode = e.target.checked; M.save(); });
+    bind('set-fakeload', 'change', function (e) {
+      s.fakeLoading = e.target.value !== 'off';
+      s.fakeLoadingRate = e.target.value === 'normal' ? 'normal' : 'low';
+      M.save(); if (M.rescheduleFakeLoading) M.rescheduleFakeLoading();
+    });
     bind('set-blur', 'change', function (e) { s.blurEscape = e.target.checked; M.save(); });
     bind('set-corner', 'change', function (e) { s.cornerEscape = e.target.checked; M.save(); });
     bind('set-tabsync', 'change', function (e) { s.tabSync = e.target.checked; M.save(); });
@@ -547,6 +557,7 @@
   }
   function togglePanel() { if (isPanelOpen()) closePanel(); else openPanel(); }
   function escape() {
+    document.querySelectorAll('.fake-loading').forEach(function (x) { x.remove(); });
     if (M.closeBossSim) M.closeBossSim();
     if (M.closeCommand) M.closeCommand();
     if (M.cancelFakeExport) M.cancelFakeExport();

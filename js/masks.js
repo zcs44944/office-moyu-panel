@@ -5,7 +5,7 @@
   var timers = [];
   var cleanups = [];
   var currentMask = null;
-  var idleTimeout = null, lastInput = Date.now();
+  var idleTimeout = null, lastInput = Date.now(), loadTimeout = null;
 
   function addTimer(fn, ms) { var id = setInterval(fn, ms); timers.push(id); return id; }
   // 伪装壳假内容草稿：轻量节流保存，cleanup 时强制落盘
@@ -21,6 +21,7 @@
   function addListener(el, evt, fn, opt) { el.addEventListener(evt, fn, opt); cleanups.push(function () { el.removeEventListener(evt, fn, opt); }); }
   function destroy() {
     if (idleTimeout) { clearTimeout(idleTimeout); idleTimeout = null; }
+    if (loadTimeout) { clearTimeout(loadTimeout); loadTimeout = null; }
     timers.forEach(clearInterval); timers = [];
     cleanups.forEach(function (f) { try { f(); } catch (e) {} }); cleanups = [];
     cancelFakeExport();
@@ -150,6 +151,29 @@
   ['mousemove', 'mousedown', 'keydown'].forEach(function (evt) {
     window.addEventListener(evt, function () { lastInput = Date.now(); }, { passive: true });
   });
+
+  var LOAD_TEXT = {
+    excel: '正在刷新数据连接…', code: '正在保存工作区…', word: '正在同步云端文档…',
+    mail: '正在收取新邮件…', console: '重连日志流…', db: '正在执行查询…', dashboard: '正在刷新数据集…'
+  };
+  function showFakeLoading() {
+    var chip = document.createElement('div');
+    chip.className = 'fake-loading';
+    chip.innerHTML = '<i>⟳</i><span>' + (LOAD_TEXT[currentMask] || '正在同步…') + '</span>';
+    document.body.appendChild(chip);
+    setTimeout(function () { chip.remove(); }, 1400);
+  }
+  M.showFakeLoading = showFakeLoading;
+  M.rescheduleFakeLoading = scheduleFakeLoading;
+  function scheduleFakeLoading() {
+    if (loadTimeout) clearTimeout(loadTimeout);
+    var normal = M.store.fakeLoadingRate === 'normal';
+    var delay = (normal ? 10000 : 20000) + Math.random() * (normal ? 10000 : 25000);
+    loadTimeout = setTimeout(function () {
+      if (M.store.fakeLoading !== false && !(M.isPanelOpen && M.isPanelOpen()) && !document.querySelector('.fe-mask')) showFakeLoading();
+      scheduleFakeLoading();
+    }, delay);
+  }
   function nowTime() {
     var d = new Date();
     return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
@@ -883,6 +907,7 @@ npm run dev
     M.favicon.apply(mask.id);
     currentMask = mask.id;
     scheduleIdle();
+    scheduleFakeLoading();
     if (M.recordActivity) M.recordActivity('mask', mask.id);
     M.bus.emit('mask', mask.id);
   };

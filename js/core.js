@@ -13,6 +13,8 @@
     escapeLevel: 'light', // light 轻度 / deep 深度 / actor 影帝模式
     idleActivity: true,   // 纯伪装态下自动模拟「正在干活」的微动作
     quietMode: true,      // 长时间无操作后自动降频，避免机械节奏
+    fakeLoading: true,    // 纯伪装态低频出现「正在加载/同步」假状态
+    fakeLoadingRate: 'low', // low: 20~45s / normal: 10~20s
     tabSync: true,        // 多标签页同步伪装壳、标题与保命状态
     blurEscape: false,
     cornerEscape: true,
