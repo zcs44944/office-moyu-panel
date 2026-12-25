@@ -31,7 +31,9 @@
   M.registerGame({
     id: 'minesweeper', name: '扫雷', icon: '💣', desc: '经典扫雷，首击必安全',
     mount: function (parent, ctx) {
-      var level = 'beginner', cfg = LEVELS[level], cells = [], started = false, over = false, win = false;
+      var level = ctx.load('minesweeper:level', 'beginner');
+      if (!LEVELS[level]) level = 'beginner';
+      var cfg = LEVELS[level], cells = [], started = false, over = false, win = false;
       var flags = 0, opened = 0, seconds = 0, timer = null;
       var sh = M.gameShell(parent,
         '<div class="m-row"><button class="m-btn sm" data-level="beginner">初级</button><button class="m-btn sm" data-level="intermediate">中级</button><button class="m-btn sm" data-level="expert">高级</button></div>' +
@@ -152,12 +154,12 @@
       }
       sh.hud.querySelectorAll('[data-level]').forEach(function (b) {
         b.addEventListener('click', function () {
-          level = b.dataset.level; cfg = LEVELS[level];
+          level = b.dataset.level; cfg = LEVELS[level]; ctx.save('minesweeper:level', level);
           sh.hud.querySelectorAll('[data-level]').forEach(function (x) { x.classList.toggle('primary', x === b); });
           if (!tryRestore()) reset();
         });
       });
-      sh.hud.querySelector('[data-level="beginner"]').classList.add('primary');
+      sh.hud.querySelector('[data-level="' + level + '"]').classList.add('primary');
       sh.hud.querySelector('#ms-reset').addEventListener('click', reset);
       sh.board.addEventListener('click', function (e) {
         var b = e.target.closest('[data-r]'); if (!b) return;

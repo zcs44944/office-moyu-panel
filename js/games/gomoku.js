@@ -7,7 +7,7 @@
     id: 'gomoku', name: '五子棋', icon: '⚫', desc: '双人博弈或挑战简单 AI',
     mount: function (parent, ctx) {
       var saver = ctx.gameSave('gomoku'), saved = saver.load();
-      var ai = true, board, moves, turn, winner, busy = false, destroyed = false;
+      var ai = ctx.load('gomoku:ai', true) !== false, board, moves, turn, winner, busy = false, destroyed = false;
       function snapshot() { return { board: board, moves: moves, turn: turn, winner: winner, ai: ai }; }
       var sh = M.gameShell(parent,
         '<div class="m-row"><button class="m-btn sm" id="gm-mode">对手：AI</button><span>当前：<b data-turn>● 黑棋</b></span></div>' +
@@ -116,7 +116,7 @@
         if (inBoard(r, c) && Math.hypot(x - xy(c), y - xy(r)) < STEP * .65) place(r, c);
       });
       sh.hud.querySelector('#gm-mode').addEventListener('click', function (e) {
-        ai = !ai; e.target.textContent = '对手：' + (ai ? 'AI' : '双人'); reset();
+        ai = !ai; e.target.textContent = '对手：' + (ai ? 'AI' : '双人'); ctx.save('gomoku:ai', ai); reset();
       });
       sh.hud.querySelector('#gm-undo').addEventListener('click', function () {
         var steps = ai ? 2 : 1;

@@ -45,7 +45,9 @@
   M.registerGame({
     id: 'spider', name: '蜘蛛纸牌', icon: '🕷️', desc: '104 张牌完整规则，自动收牌与撤销',
     mount: function (parent, ctx) {
-      var suitCount = 1, st = null, timer = null, seconds = 0, history = [], over = false;
+      var suitCount = ctx.load('spider:suits', 1);
+      if ([1, 2, 4].indexOf(suitCount) < 0) suitCount = 1;
+      var st = null, timer = null, seconds = 0, history = [], over = false;
       var sh = M.gameShell(parent,
         '<div class="m-row"><button class="m-btn sm" data-suits="1">单套</button><button class="m-btn sm" data-suits="2">双套</button><button class="m-btn sm" data-suits="4">四套</button></div>' +
         '<div class="m-row"><span>得分 <b data-score>500</b></span><span>步数 <b data-moves>0</b></span><span>⏱ <b data-time>00:00</b></span></div>' +
@@ -188,12 +190,12 @@
       }
       sh.hud.querySelectorAll('[data-suits]').forEach(function (b) {
         b.addEventListener('click', function () {
-          suitCount = +b.dataset.suits;
+          suitCount = +b.dataset.suits; ctx.save('spider:suits', suitCount);
           sh.hud.querySelectorAll('[data-suits]').forEach(function (x) { x.classList.toggle('primary', x === b); });
           newGame();
         });
       });
-      sh.hud.querySelector('[data-suits="1"]').classList.add('primary');
+      sh.hud.querySelector('[data-suits="' + suitCount + '"]').classList.add('primary');
       sh.hud.querySelector('#sp-deal').addEventListener('click', deal);
       sh.hud.querySelector('#sp-restart').addEventListener('click', newGame);
       sh.hud.querySelector('#sp-undo').addEventListener('click', function () {
