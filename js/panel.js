@@ -264,6 +264,11 @@
         '<p class="m-hint">分享链接只携带伪装壳、标题、水印文字；不含任何游戏存档或个人数据。</p>' +
         '<button class="m-btn danger sm" id="set-reset">清空全部本地数据与存档</button>' +
       '</div>' +
+      '<div class="sd-section vis-wide"><h4>游戏存档管理</h4>' +
+        '<p class="m-hint">可单独清除某款游戏的当前对局存档；最高分与难度偏好不受影响。</p>' +
+        '<div class="save-grid" id="save-list"></div>' +
+        '<div class="m-row" style="margin-top:10px"><button class="m-btn danger sm" id="save-clearall">清空全部游戏存档</button></div>' +
+      '</div>' +
       '<div class="sd-section vis-wide"><h4>场景预设（一键切换整套配置）</h4>' +
         '<div class="profile-row">' +
           '<button class="profile-card" id="pf-daily"><b>🧑‍💻 日常摸鱼</b><span>轻度保命 · 悬浮球常驻 · 收起整活类</span></button>' +
@@ -426,6 +431,48 @@
     bind('vis-nofun', 'click', function () { applyPreset('nofun'); });
     bind('vis-reset', 'click', function () { applyPreset('nofun'); });
     renderVisBody();
+
+    // 单游戏存档独立清空
+    var SAVE_GAMES = [
+      ['minesweeper', '💣 扫雷', 'minesweeper:save'],
+      ['spider', '🕷️ 蜘蛛纸牌', 'spider:save'],
+      ['snake', '🐍 贪吃蛇', 'snake:save'],
+      ['2048', '🔢 2048', '2048:save'],
+      ['tetris', '🧱 俄罗斯方块', 'tetris:save'],
+      ['gomoku', '⚫ 五子棋', 'gomoku:save'],
+      ['breakout', '🧨 打砖块', 'breakout:save'],
+      ['memory', '🃏 记忆翻牌', 'memory:save'],
+      ['tictactoe', '⭕ 井字棋', 'tictactoe:save']
+    ];
+    function saveKeys(prefix) {
+      var out = [], p = 'office-moyu-panel:' + prefix;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(p) === 0) out.push(k);
+      }
+      return out;
+    }
+    function renderSaveList() {
+      var host = document.getElementById('save-list'); if (!host) return;
+      host.innerHTML = SAVE_GAMES.map(function (g) {
+        var has = saveKeys(g[2]).length > 0;
+        return '<div class="save-item"><span>' + g[1] + '</span><b>' + (has ? '有存档' : '无') + '</b>' +
+          '<button class="m-btn sm' + (has ? '' : ' disabled') + '" data-clear="' + g[2] + '">清除</button></div>';
+      }).join('');
+      host.querySelectorAll('[data-clear]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          saveKeys(b.dataset.clear).forEach(function (k) { localStorage.removeItem(k); });
+          renderSaveList(); M.util.toast('已清除该游戏存档');
+        });
+      });
+    }
+    bind('save-clearall', 'click', function () {
+      SAVE_GAMES.forEach(function (g) {
+        saveKeys(g[2]).forEach(function (k) { localStorage.removeItem(k); });
+      });
+      renderSaveList(); M.util.toast('已清空全部游戏存档');
+    });
+    renderSaveList();
   }
   function closeSettings() {}
   M.openSettings = openSettings;
