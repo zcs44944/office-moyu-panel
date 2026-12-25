@@ -8,6 +8,16 @@
   var idleTimeout = null, lastInput = Date.now();
 
   function addTimer(fn, ms) { var id = setInterval(fn, ms); timers.push(id); return id; }
+  // 伪装壳假内容草稿：轻量节流保存，cleanup 时强制落盘
+  function draftSaver(key, getter) {
+    var last = 0;
+    return function (force) {
+      var now = Date.now();
+      if (!force && now - last < 400) return;
+      last = now;
+      try { M.storage.set('draft:' + key, getter()); } catch (e) {}
+    };
+  }
   function addListener(el, evt, fn, opt) { el.addEventListener(evt, fn, opt); cleanups.push(function () { el.removeEventListener(evt, fn, opt); }); }
   function destroy() {
     if (idleTimeout) { clearTimeout(idleTimeout); idleTimeout = null; }
@@ -204,7 +214,8 @@
     var sheetbar = root.querySelector('#ex-sheetbar');
     var namebox = root.querySelector('#ex-namebox');
     var finput = root.querySelector('#ex-formulainput');
-    var dataCache = {};
+    var dataCache = M.storage.get('draft:excel', null) || {};
+    var saveExcel = draftSaver('excel', function () { return dataCache; });
     function getData() {
       if (!dataCache[active]) dataCache[active] = excelData(sheets[active].seed);
       return dataCache[active];
@@ -254,7 +265,7 @@
       var v = finput.value.trim();
       if (v.toUpperCase() === 'MOYU') { M.openPanel(); finput.value = ''; return; }
       var td = gridwrap.querySelector('[data-cell="' + sel + '"]');
-      if (td) { td.textContent = v; getData()[+td.dataset.r][+td.dataset.c] = v; }
+      if (td) { td.textContent = v; getData()[+td.dataset.r][+td.dataset.c] = v; saveExcel(true); }
       M.audio.click();
     });
     addListener(namebox, 'keydown', function (e) {
@@ -263,7 +274,7 @@
     });
     draw();
     addTimer(function () { var el = root.querySelector('#ex-save'); if (el) el.textContent = '自动保存于 ' + nowTime(); }, 30000);
-    return function () {};
+    return function () { saveExcel(true); };
   }
 
   /* ============ 2. IDE / VS Code ============ */
@@ -394,7 +405,8 @@ npm run dev
     var tree = root.querySelector('#cd-tree'), tabs = root.querySelector('#cd-tabs');
     var codeEl = root.querySelector('#cd-code'), gutter = root.querySelector('#cd-gutter');
     var term = root.querySelector('#cd-term'), minimap = root.querySelector('#cd-minimap');
-    var edited = {};
+    var edited = M.storage.get('draft:code', {}) || {};
+    var saveCode = draftSaver('code', function () { return edited; });
     function currentCode() { return edited[active] != null ? edited[active] : CODE_FILES[active].code; }
     function paint() {
       var code = currentCode(), lines = code.split('\n');
@@ -414,7 +426,7 @@ npm run dev
         addListener(el, 'click', function () { active = el.dataset.file; paint(); });
       });
     }
-    addListener(codeEl, 'input', function () { edited[active] = codeEl.innerText; });
+    addListener(codeEl, 'input', function () { edited[active] = codeEl.innerText; saveCode(); });
     var termLines = [
       '<span class="ok">➜</span> report-portal git:(main) npm run dev',
       '> report-portal@2.4.1 dev',
@@ -441,7 +453,7 @@ npm run dev
     var ti = 0;
     addTimer(function () { appendTerm(more[ti++ % more.length]); }, 6500);
     paint();
-    return function () {};
+    return function () { saveCode(true); };
   }
 
   /* ============ 3. Word 需求文档 ============ */
@@ -483,8 +495,12 @@ npm run dev
         '<div class="wd-status"><span>第 1 页，共 6 页　｜　字数：<span id="wd-count">1,286</span></span><span>中文（中国）</span><span class="right">100%　│　' + stealthBtn() + '</span></div>' +
       '</div>' + watermark();
     var paper = root.querySelector('#wd-paper');
+    var savedDoc = M.storage.get('draft:word', null);
+    if (savedDoc) paper.innerHTML = savedDoc;
+    var saveWord = draftSaver('word', function () { return paper.innerHTML; });
     addListener(paper, 'input', function () {
       root.querySelector('#wd-count').textContent = paper.innerText.replace(/\s/g, '').length.toLocaleString();
+      saveWord();
     });
     root.querySelectorAll('.wd-nav a').forEach(function (a) {
       addListener(a, 'click', function (e) {
@@ -496,7 +512,7 @@ npm run dev
       });
     });
     addTimer(function () { var el = root.querySelector('#wd-save'); if (el) el.textContent = '2026Q4_业务中台需求规格说明书_v3.2.docx — 已保存 ' + nowTime(); }, 30000);
-    return function () {};
+    return function () { saveWord(true); };
   }
 
   /* ============ 4. 服务器日志控制台 ============ */
@@ -587,6 +603,10 @@ npm run dev
         '<div class="db-status"><span>已连接 · prod_report@10.24.7.31</span><span id="db-timing">执行耗时 0.042s · 返回 0 行</span><span class="right">MySQL 8.0.36　│　' + stealthBtn() + '</span></div>' +
       '</div>' + watermark();
     var sqlEl = root.querySelector('#db-sql'), resultWrap = root.querySelector('#db-result');
+    var savedSql = M.storage.get('draft:sql', null);
+    if (savedSql) sqlEl.value = savedSql;
+    var saveSql = draftSaver('sql', function () { return sqlEl.value; });
+    addListener(sqlEl, 'input', saveSql);
     var rnd = seeded(3306);
     function run() {
       var sql = sqlEl.value;
@@ -631,11 +651,12 @@ npm run dev
       addListener(el, 'click', function () {
         var t = el.dataset.tbl;
         sqlEl.value = 'SELECT *\nFROM ' + t + '\nLIMIT 50;';
+        saveSql(true);
         run();
       });
     });
     run();
-    return function () {};
+    return function () { saveSql(true); };
   }
 
   /* ============ 6. BI 数据看板 ============ */
@@ -730,6 +751,7 @@ npm run dev
   ];
   function renderMail(root) {
     var folder = 'inbox', active = 0, composing = false;
+    var mails = M.storage.get('draft:mail-sent', []).concat(MAILS);
     root.innerHTML =
       '<div class="mask-shell m-mail">' +
         '<div class="ml-titlebar"><span style="font-weight:800">✉</span><span>收件箱 — Outlook</span>' +
@@ -754,10 +776,10 @@ npm run dev
       { id: 'inbox', name: '收件箱', icon: '📥' }, { id: 'draft', name: '草稿箱', icon: '📝' },
       { id: 'sent', name: '已发送', icon: '📤' }, { id: 'deleted', name: '已删除', icon: '🗑' }
     ];
-    function visible() { return MAILS.filter(function (m, i) { return m.folder === folder || (folder === 'deleted' && i === 99); }); }
+    function visible() { return mails.filter(function (m, i) { return m.folder === folder || (folder === 'deleted' && i === 99); }); }
     function drawFolders() {
       root.querySelector('#ml-folders').innerHTML = FOLDERS.map(function (f) {
-        var n = MAILS.filter(function (m) { return m.folder === f.id; }).length;
+        var n = mails.filter(function (m) { return m.folder === f.id; }).length;
         return '<div class="ml-folder' + (f.id === folder ? ' active' : '') + '" data-f="' + f.id + '">' +
           '<span>' + f.icon + ' ' + f.name + '</span>' + (n ? '<span>' + n + '</span>' : '') + '</div>';
       }).join('');
@@ -790,13 +812,29 @@ npm run dev
           '<div class="m-row" style="margin-bottom:12px"><button class="m-btn primary sm" id="ml-send">发送</button>' +
           '<button class="m-btn sm" id="ml-discard">放弃</button></div>' +
           '<div class="ml-body" contenteditable="true" spellcheck="false" id="ml-compose-body"><p>您好：</p><p><br></p><p>此致<br>敬礼</p></div></div>';
+        var cd = M.storage.get('draft:mail-compose', null) || {};
+        var toEl = box.querySelector('#ml-to'), subEl = box.querySelector('#ml-sub'), cbody = box.querySelector('#ml-compose-body');
+        if (cd.to) toEl.value = cd.to;
+        if (cd.sub) subEl.value = cd.sub;
+        if (cd.body) cbody.innerHTML = cd.body;
+        function saveCompose() {
+          M.storage.set('draft:mail-compose', { to: toEl.value, sub: subEl.value, body: cbody.innerHTML });
+        }
+        addListener(toEl, 'input', saveCompose);
+        addListener(subEl, 'input', saveCompose);
+        addListener(cbody, 'input', saveCompose);
         addListener(box.querySelector('#ml-send'), 'click', function () {
-          var to = box.querySelector('#ml-to').value.trim() || '收件人';
-          var sub = box.querySelector('#ml-sub').value.trim() || '（无主题）';
-          MAILS.unshift({ from: '我', to: to, time: '刚刚', subject: sub, unread: false, folder: 'sent', body: box.querySelector('#ml-compose-body').innerText });
+          var to = toEl.value.trim() || '收件人';
+          var sub = subEl.value.trim() || '（无主题）';
+          mails.unshift({ from: '我', to: to, time: '刚刚', subject: sub, unread: false, folder: 'sent', body: cbody.innerText });
+          M.storage.set('draft:mail-sent', mails.filter(function (x) { return x.folder === 'sent'; }).slice(0, 20));
+          M.storage.remove('draft:mail-compose');
           composing = false; folder = 'sent'; active = 0; drawFolders(); drawList(); drawRead();
         });
-        addListener(box.querySelector('#ml-discard'), 'click', function () { composing = false; drawList(); drawRead(); });
+        addListener(box.querySelector('#ml-discard'), 'click', function () {
+          M.storage.remove('draft:mail-compose');
+          composing = false; drawList(); drawRead();
+        });
         return;
       }
       var m = visible()[active];
@@ -811,11 +849,15 @@ npm run dev
       if (m) {
         root.querySelector('#ml-to').value = m.from;
         root.querySelector('#ml-sub').value = 'Re: ' + m.subject.replace(/^Re:\s*/, '');
+        root.querySelector('#ml-sub').dispatchEvent(new Event('input'));
       }
     });
     addListener(root.querySelector('#ml-forward'), 'click', function () {
       var m = visible()[active]; composing = true; drawList(); drawRead();
-      if (m) root.querySelector('#ml-sub').value = 'Fwd: ' + m.subject;
+      if (m) {
+        root.querySelector('#ml-sub').value = 'Fwd: ' + m.subject;
+        root.querySelector('#ml-sub').dispatchEvent(new Event('input'));
+      }
     });
     addTimer(function () { var el = root.querySelector('#ml-sync'); if (el) el.textContent = nowTime(); }, 30000);
     drawFolders(); drawList(); drawRead();
