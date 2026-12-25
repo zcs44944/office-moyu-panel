@@ -264,6 +264,13 @@
         '<p class="m-hint">分享链接只携带伪装壳、标题、水印文字；不含任何游戏存档或个人数据。</p>' +
         '<button class="m-btn danger sm" id="set-reset">清空全部本地数据与存档</button>' +
       '</div>' +
+      '<div class="sd-section vis-wide"><h4>场景预设（一键切换整套配置）</h4>' +
+        '<div class="profile-row">' +
+          '<button class="profile-card" id="pf-daily"><b>🧑‍💻 日常摸鱼</b><span>轻度保命 · 悬浮球常驻 · 收起整活类</span></button>' +
+          '<button class="profile-card" id="pf-risk"><b>🚨 高风险环境</b><span>Excel 壳 · 影帝保命 · 无悬浮球 · 安静模式</span></button>' +
+          '<button class="profile-card" id="pf-demo"><b>📽 演示 / 借机</b><span>Excel 壳 · 深度保命 · 只显示正经工具</span></button>' +
+        '</div>' +
+      '</div>' +
       '<div class="sd-section vis-wide"><h4>展示管理（自选工作台显示哪些项目）</h4>' +
         '<p class="m-hint">勾选后只显示选中的项目，工作台标签与命令面板同步生效；游戏存档和设置不会丢失。🎭 为整活类，💻 为开发类。</p>' +
         '<div class="m-row"><button class="m-btn sm" id="vis-all">全部显示</button>' +
@@ -349,6 +356,33 @@
       M.storage.clearAll();
       location.reload();
     });
+
+    // 场景预设：一键切换整套外壳 + 保命强度 + 悬浮球 + 展示项目
+    function applyProfile(name) {
+      var s = M.store;
+      if (name === 'daily') {
+        s.escapeLevel = 'light'; s.showBubble = true; s.hideBubbleOnEscape = true;
+        s.visibleItems = null; s.hiddenGroups = ['fun']; s.quietMode = true;
+      } else if (name === 'risk') {
+        s.mask = 'excel'; s.escapeLevel = 'actor'; s.showBubble = false; s.hideBubbleOnEscape = true;
+        s.visibleItems = null; s.hiddenGroups = ['fun']; s.quietMode = true; s.cornerEscape = true;
+      } else if (name === 'demo') {
+        s.mask = 'excel'; s.escapeLevel = 'deep'; s.showBubble = false; s.hideBubbleOnEscape = true;
+        var KEEP = ['shot-edit', 'quick-notes', 'color-picker', 'calculator', 'converter',
+          'text-tools', 'todo', 'json', 'timestamp', 'cron'];
+        s.visibleItems = M.tools.filter(function (t) { return KEEP.indexOf(t.id) >= 0; })
+          .map(function (t) { return 'tools:' + t.id; });
+        s.hiddenGroups = ['fun']; s.quietMode = true;
+      }
+      M.save();
+      M.mountMask(s.mask);
+      bubble.classList.toggle('hidden', s.showBubble === false);
+      openSettings(); renderNav();
+      M.util.toast('已切换场景预设：' + (name === 'daily' ? '日常摸鱼' : name === 'risk' ? '高风险环境' : '演示 / 借机'));
+    }
+    bind('pf-daily', 'click', function () { applyProfile('daily'); });
+    bind('pf-risk', 'click', function () { applyProfile('risk'); });
+    bind('pf-demo', 'click', function () { applyProfile('demo'); });
 
     // 展示管理：勾选具体项目或套用预设
     var COMMON = [
