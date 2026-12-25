@@ -10,6 +10,24 @@
 
   var state = { open: false, tab: 'games', item: null, cleanup: null, statTimer: null, minimized: false, maximized: false, panicking: false };
 
+  var BUILTIN_HOTKEYS = {
+    'ALT+M': '召唤/关闭工作台', 'ALT+S': '导出伪装截图',
+    'CTRL+/': '命令面板', 'ALT+K': '命令面板'
+  };
+  var RESERVED_HOTKEYS = ['CTRL+W', 'CTRL+T', 'CTRL+N', 'CTRL+L', 'CTRL+R', 'CTRL+P',
+    'CTRL+S', 'CTRL+SHIFT+T', 'CTRL+SHIFT+W', 'F5', 'F11', 'F12',
+    'CTRL+SHIFT+I', 'CTRL+SHIFT+J', 'CTRL+SHIFT+C'];
+  function hotkeyWarn(combo, other) {
+    var p = M.hotkey.parse(combo);
+    if (!p.key || /^(ctrl|alt|shift|meta)$/.test(p.key)) return '快捷键格式不正确，请包含具体按键';
+    var k = M.hotkey.describe(combo).toUpperCase().replace(/\s+/g, '');
+    if (p.alt && !p.ctrl && !p.shift && !p.meta && /^[1-9]$/.test(p.key)) return '与内置「Alt+' + p.key + ' 直接打开游戏」冲突';
+    if (BUILTIN_HOTKEYS[k]) return '与内置「' + BUILTIN_HOTKEYS[k] + '」冲突，可能失效';
+    if (other && M.hotkey.describe(other).toUpperCase().replace(/\s+/g, '') === k) return '与另一个保命快捷键重复';
+    if (RESERVED_HOTKEYS.indexOf(k) >= 0) return '浏览器可能抢占此快捷键，建议换一个';
+    return null;
+  }
+
   var TABS = [
     { id: 'games', name: '经典游戏', icon: '🎮' },
     { id: 'tools', name: '实用工具', icon: '🧰' },
@@ -217,7 +235,7 @@
         '<div class="sd-row"><span>失焦自动切回伪装</span><label class="m-switch"><input type="checkbox" id="set-blur"' + (s.blurEscape ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>鼠标极速甩到左上角保命</span><label class="m-switch"><input type="checkbox" id="set-corner"' + (s.cornerEscape ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>多标签页同步伪装与保命</span><label class="m-switch"><input type="checkbox" id="set-tabsync"' + (s.tabSync !== false ? ' checked' : '') + '/><span></span></label></div>' +
-        '<p class="m-hint">快捷键格式如 Esc / Ctrl+Q / Ctrl+Shift+M。部分企业浏览器会拦截按键或失焦事件，请勿将其作为唯一防线。</p>' +
+        '<p class="m-hint">格式如 Esc / Ctrl+Q / Ctrl+Shift+M，保存时会自动检测与内置键（Alt+M、Alt+S、Ctrl+/、Alt+1~9）及浏览器保留键的冲突。部分企业浏览器会拦截按键或失焦事件，请勿将其作为唯一防线。</p>' +
       '</div>' +
       '<div class="sd-section"><h4>外观与声音</h4>' +
         '<label class="m-label">窗口按钮风格</label>' +
@@ -264,8 +282,17 @@
     }
     bind('set-title', 'change', updateMeta);
     bind('set-favicon', 'change', updateMeta);
-    bind('set-escape', 'change', function (e) { s.escapeKey = e.target.value.trim() || 'Escape'; M.save(); M.util.toast('已更新保命快捷键：' + M.hotkey.describe(s.escapeKey)); });
-    bind('set-backup', 'change', function (e) { s.backupKey = e.target.value.trim() || 'Ctrl+Shift+M'; M.save(); });
+    function bindHotkey(id, field, otherField, fallback, label) {
+      bind(id, 'change', function (e) {
+        var v = e.target.value.trim() || fallback;
+        var warn = hotkeyWarn(v, s[otherField]);
+        if (warn) { e.target.value = s[field]; M.util.toast('⚠ ' + warn); return; }
+        s[field] = v; M.save();
+        M.util.toast('已更新' + label + '：' + M.hotkey.describe(v));
+      });
+    }
+    bindHotkey('set-escape', 'escapeKey', 'backupKey', 'Escape', '主保命快捷键');
+    bindHotkey('set-backup', 'backupKey', 'escapeKey', 'Ctrl+Shift+M', '备用保命快捷键');
     bind('set-escapelevel', 'change', function (e) { s.escapeLevel = e.target.value; M.save(); });
     bind('set-idle', 'change', function (e) { s.idleActivity = e.target.checked; M.save(); });
     bind('set-quiet', 'change', function (e) { s.quietMode = e.target.checked; M.save(); });
