@@ -18,13 +18,20 @@
   <div id="moyu-panel" class="moyu-panel hidden" role="dialog" aria-label="摸鱼工作台">
     <div class="mp-titlebar" id="mp-titlebar">
       <div class="mp-titlebar-left">
-        <span class="mp-dot mp-dot-r"></span><span class="mp-dot mp-dot-y"></span><span class="mp-dot mp-dot-g"></span>
+        <span class="mp-dots">
+          <button class="mp-dot mp-dot-r" id="mp-close-mac" title="关闭工作台"></button>
+          <button class="mp-dot mp-dot-y" id="mp-min-mac" title="最小化"></button>
+          <button class="mp-dot mp-dot-g" id="mp-max-mac" title="最大化 / 还原"></button>
+        </span>
         <span class="mp-title" id="mp-title">摸鱼工作台</span>
       </div>
       <div class="mp-titlebar-right">
         <span class="mp-hint" id="mp-hint">Esc 保命 · Alt+M 开关</span>
-        <button class="mp-win-btn" id="mp-min" title="最小化到角落">─</button>
-        <button class="mp-win-btn" id="mp-close" title="关闭 (Esc)">✕</button>
+        <span class="mp-win-controls">
+          <button class="mp-win-btn" id="mp-min" title="最小化">─</button>
+          <button class="mp-win-btn" id="mp-max" title="最大化 / 还原">□</button>
+          <button class="mp-win-btn" id="mp-close" title="关闭工作台">✕</button>
+        </span>
       </div>
     </div>
     <div class="mp-body">
@@ -47,12 +54,6 @@
 
   <!-- 最小化后的隐蔽悬浮球 -->
   <button id="mp-bubble" class="mp-bubble hidden" title="点开工作台 (Alt+M)">🐟</button>
-
-  <!-- 设置抽屉 -->
-  <div id="settings-drawer" class="settings-drawer hidden" role="dialog" aria-label="设置">
-    <div class="sd-header"><b>设置</b><button id="sd-close" class="mp-win-btn">✕</button></div>
-    <div class="sd-body" id="sd-body"></div>
-  </div>
 
   <div id="toast-box" class="toast-box"></div>
 

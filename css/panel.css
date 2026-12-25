@@ -12,12 +12,23 @@
   justify-content: space-between; padding: 0 10px; flex-shrink: 0; cursor: move; user-select: none;
 }
 .mp-titlebar-left, .mp-titlebar-right { display: flex; align-items: center; gap: 7px; }
-.mp-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.mp-dots { display: inline-flex; align-items: center; gap: 7px; }
+.mp-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: none; padding: 0; }
 .mp-dot-r { background: #ef4444; } .mp-dot-y { background: #f59e0b; } .mp-dot-g { background: #22c55e; }
+.mp-dot:hover { filter: brightness(1.15); }
+.mp-win-controls { display: none; align-items: center; }
 .mp-title { font-size: 12.5px; margin-left: 8px; font-weight: 600; }
 .mp-hint { font-size: 11px; color: #94a3b8; margin-right: 6px; }
 .mp-win-btn { background: transparent; border: none; color: #cbd5e1; font-size: 13px; padding: 2px 7px; border-radius: 4px; }
 .mp-win-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+body.win-windows .mp-dots { display: none; }
+body.win-windows .mp-win-controls { display: inline-flex; }
+body.win-windows .mp-titlebar { padding-right: 0; }
+body.win-windows .mp-hint { margin-right: 10px; }
+body.win-windows .mp-win-btn { width: 36px; height: 28px; border-radius: 0; display: inline-flex; align-items: center; justify-content: center; }
+body.win-windows #mp-close:hover { background: #e81123; color: #fff; }
+.moyu-panel.maximized { left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; border-radius: 0; }
+.moyu-panel.maximized .mp-resizer { display: none; }
 .mp-body { flex: 1; display: flex; min-height: 0; }
 .mp-sidebar {
   width: 178px; background: #f8fafc; border-right: 1px solid #e2e8f0;
@@ -68,20 +79,16 @@
 }
 .mp-bubble:hover { opacity: 1; }
 
-/* 设置抽屉 */
-.settings-drawer {
-  position: fixed; top: 0; right: 0; bottom: 0; width: 360px; max-width: 92vw;
-  background: #fff; border-left: 1px solid #cbd5e1; box-shadow: -8px 0 32px rgba(15,23,42,.16);
-  z-index: 120; display: flex; flex-direction: column;
+/* 偏好设置（工作台内部双列卡片） */
+.settings-page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.settings-page .sd-section {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+  padding: 14px; display: flex; flex-direction: column; gap: 7px;
 }
-.sd-header { height: 44px; padding: 0 14px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
-.sd-header .mp-win-btn { color: #475569; }
-.sd-header .mp-win-btn:hover { background: #f1f5f9; color: #111; }
-.sd-body { flex: 1; overflow: auto; padding: 4px 16px 24px; }
-.sd-section { padding: 12px 0; border-bottom: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 7px; }
 .sd-section h4 { margin: 0 0 4px; font-size: 13px; color: #0f172a; }
 .sd-section .m-label { margin-top: 4px; }
 .sd-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; padding: 3px 0; }
+@media (max-width: 760px) { .settings-page { grid-template-columns: 1fr; } }
 
 /* Ctrl+/ 命令面板 */
 .cmd-overlay { position: fixed; inset: 0; z-index: 130; background: rgba(15,23,42,.35); display: flex; align-items: flex-start; justify-content: center; padding-top: 14vh; }
@@ -125,10 +132,7 @@ body.moyu-dark .mp-chip { background: #1e293b; border-color: #334155; color: #cb
 body.moyu-dark .mp-chip:hover { background: #273449; border-color: #60a5fa; }
 body.moyu-dark .mp-chip.active { background: #2563eb; border-color: #2563eb; color: #fff; }
 body.moyu-dark .mp-stage { background: #0f172a; }
-body.moyu-dark .settings-drawer { background: #0f172a; border-left-color: #334155; }
-body.moyu-dark .sd-header { border-bottom-color: #1e293b; color: #e2e8f0; }
-body.moyu-dark .sd-header .mp-win-btn { color: #cbd5e1; }
-body.moyu-dark .sd-section { border-bottom-color: #1e293b; }
+body.moyu-dark .settings-page .sd-section { background: #1e293b; border-color: #334155; }
 body.moyu-dark .sd-section h4 { color: #f1f5f9; }
 body.moyu-dark .cmd-overlay { background: rgba(2, 6, 23, .6); }
 body.moyu-dark .cmd-box { background: #0f172a; border-color: #334155; }

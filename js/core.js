@@ -20,7 +20,11 @@
     panelHeight: 630,
     panelLeft: null,      // null = 居中，拖拽后保存像素位置
     panelTop: null,
+    panelMaximized: false,
+    windowStyle: 'windows', // windows / mac，标题栏窗口按钮风格
     theme: 'light',       // light / dark，仅作用于工作台浮层，不影响伪装壳
+    showBubble: true,     // 普通关闭后保留右下角悬浮球
+    hideBubbleOnEscape: true, // 保命时隐藏悬浮球，避免暴露
     opacity: 1,
     showQuickHint: true,
     stats: {}, // { '2026-12-24': { seconds: 120 } }

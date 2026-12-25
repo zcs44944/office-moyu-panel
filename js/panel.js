@@ -7,10 +7,8 @@
   var navEl = document.getElementById('mp-nav');
   var subEl = document.getElementById('mp-subbar');
   var stage = document.getElementById('mp-stage');
-  var drawer = document.getElementById('settings-drawer');
-  var sdBody = document.getElementById('sd-body');
 
-  var state = { open: false, tab: 'games', item: null, cleanup: null, statTimer: null, minimized: false };
+  var state = { open: false, tab: 'games', item: null, cleanup: null, statTimer: null, minimized: false, maximized: false, panicking: false };
 
   var TABS = [
     { id: 'games', name: '经典游戏', icon: '🎮' },
@@ -185,10 +183,10 @@
     if (M.achievements) { M.achievements.markSeen(); renderNav(); }
   }
 
-  /* ===== 设置抽屉 ===== */
+  /* ===== 偏好设置（工作台内部页面） ===== */
   function openSettings() {
     var s = M.store;
-    sdBody.innerHTML =
+    stage.innerHTML = '<div class="tool-wrap settings-page">' +
       '<div class="sd-section"><h4>伪装外壳</h4>' +
         '<label class="m-label">默认伪装界面</label><select class="m-select" id="set-mask" style="width:100%">' +
           Object.keys(M.masks).map(function (id) {
@@ -214,12 +212,19 @@
         '<p class="m-hint">快捷键格式如 Esc / Ctrl+Q / Ctrl+Shift+M。部分企业浏览器会拦截按键或失焦事件，请勿将其作为唯一防线。</p>' +
       '</div>' +
       '<div class="sd-section"><h4>外观与声音</h4>' +
+        '<label class="m-label">窗口按钮风格</label>' +
+        '<select class="m-select" id="set-winstyle" style="width:100%">' +
+          '<option value="windows"' + (s.windowStyle !== 'mac' ? ' selected' : '') + '>🪟 Windows（─ □ ×）</option>' +
+          '<option value="mac"' + (s.windowStyle === 'mac' ? ' selected' : '') + '>🍎 macOS（红黄绿圆点）</option>' +
+        '</select>' +
         '<label class="m-label">工作台主题（仅作用于工作台，不影响伪装壳）</label>' +
         '<select class="m-select" id="set-theme" style="width:100%">' +
           '<option value="light"' + (s.theme !== 'dark' ? ' selected' : '') + '>☀ 浅色 · 默认</option>' +
           '<option value="dark"' + (s.theme === 'dark' ? ' selected' : '') + '>🌙 暗色 · 夜间护眼</option>' +
         '</select>' +
-        '<div class="sd-row"><span>工作台位置</span><button class="m-btn sm" id="set-resetpos">居中重置</button></div>' +
+        '<div class="sd-row"><span>工作台位置</span><div class="m-row"><button class="m-btn sm" id="set-max">最大化 / 还原</button><button class="m-btn sm" id="set-resetpos">居中重置</button></div></div>' +
+        '<div class="sd-row"><span>关闭后保留右下角悬浮球</span><label class="m-switch"><input type="checkbox" id="set-bubble"' + (s.showBubble !== false ? ' checked' : '') + '/><span></span></label></div>' +
+        '<div class="sd-row"><span>保命 (Esc) 时隐藏悬浮球</span><label class="m-switch"><input type="checkbox" id="set-bubbleesc"' + (s.hideBubbleOnEscape !== false ? ' checked' : '') + '/><span></span></label></div>' +
         '<div class="sd-row"><span>显示水印</span><label class="m-switch"><input type="checkbox" id="set-wm"' + (s.watermark ? ' checked' : '') + '/><span></span></label></div>' +
         '<label class="m-label">水印文字</label><input class="m-input" id="set-wmtext" style="width:100%" value="' + esc(s.watermarkText) + '" />' +
         '<div class="sd-row"><span>游戏音效（默认关闭）</span><label class="m-switch"><input type="checkbox" id="set-sound"' + (s.sound ? ' checked' : '') + '/><span></span></label></div>' +
@@ -232,8 +237,7 @@
         '<div class="m-row"><button class="m-btn sm" id="set-share">🔗 复制分享链接</button><button class="m-btn sm" id="set-export">⬇ 导出配置</button><button class="m-btn sm" id="set-import">⬆ 导入配置</button></div>' +
         '<p class="m-hint">分享链接只携带伪装壳、标题、水印文字；不含任何游戏存档或个人数据。</p>' +
         '<button class="m-btn danger sm" id="set-reset">清空全部本地数据与存档</button>' +
-      '</div>';
-    drawer.classList.remove('hidden');
+      '</div></div>';
 
     function bind(id, evt, fn) { var el = document.getElementById(id); if (el) el.addEventListener(evt, fn); }
     bind('set-mask', 'change', function (e) { switchMask(e.target.value); renderNav(); });
@@ -252,8 +256,12 @@
     bind('set-corner', 'change', function (e) { s.cornerEscape = e.target.checked; M.save(); });
     bind('set-wm', 'change', function (e) { s.watermark = e.target.checked; M.save(); M.mountMask(s.mask); renderNav(); });
     bind('set-wmtext', 'change', function (e) { s.watermarkText = e.target.value.trim(); M.save(); M.mountMask(s.mask); });
+    bind('set-winstyle', 'change', function (e) { s.windowStyle = e.target.value; applyWindowStyle(); M.save(); });
     bind('set-theme', 'change', function (e) { s.theme = e.target.value; applyTheme(); M.save(); });
-    bind('set-resetpos', 'click', function () { s.panelLeft = null; s.panelTop = null; applyPanelStyle(); M.save(); });
+    bind('set-max', 'click', toggleMaximize);
+    bind('set-resetpos', 'click', function () { s.panelLeft = null; s.panelTop = null; state.maximized = false; s.panelMaximized = false; applyPanelStyle(); applyMaximize(); M.save(); });
+    bind('set-bubble', 'change', function (e) { s.showBubble = e.target.checked; if (!s.showBubble) bubble.classList.add('hidden'); M.save(); });
+    bind('set-bubbleesc', 'change', function (e) { s.hideBubbleOnEscape = e.target.checked; M.save(); });
     bind('set-sound', 'change', function (e) { s.sound = e.target.checked; M.save(); });
     bind('set-exportauto', 'change', function (e) { s.exportAutoOpen = e.target.checked; M.save(); });
     bind('set-logspeed', 'change', function (e) { s.logSpeed = M.util.clamp(+e.target.value || 750, 250, 5000); M.save(); M.mountMask(s.mask); });
@@ -297,7 +305,7 @@
       location.reload();
     });
   }
-  function closeSettings() { drawer.classList.add('hidden'); }
+  function closeSettings() {}
   M.openSettings = openSettings;
   M.closeSettings = closeSettings;
 
@@ -311,6 +319,22 @@
   /* ===== 面板显隐与保命 ===== */
   function applyTheme() {
     document.body.classList.toggle('moyu-dark', M.store.theme === 'dark');
+  }
+  function applyWindowStyle() {
+    document.body.classList.toggle('win-windows', M.store.windowStyle !== 'mac');
+    document.body.classList.toggle('win-mac', M.store.windowStyle === 'mac');
+  }
+  function applyMaximize() {
+    var max = !!state.maximized;
+    panel.classList.toggle('maximized', max);
+    var b = document.getElementById('mp-max'), bm = document.getElementById('mp-max-mac');
+    if (b) b.textContent = max ? '❐' : '□';
+    if (bm) bm.title = max ? '还原' : '最大化 / 还原';
+  }
+  function toggleMaximize() {
+    state.maximized = !state.maximized;
+    M.store.panelMaximized = state.maximized;
+    applyPanelStyle(); applyMaximize(); M.save();
   }
   function applyPanelStyle() {
     var w = Math.min(M.store.panelWidth, window.innerWidth - 24);
@@ -334,6 +358,7 @@
     if (tab) state.tab = tab;
     if (item) state.item = item;
     applyPanelStyle();
+    applyMaximize();
     renderNav();
     renderStage();
     updateToday();
@@ -344,7 +369,9 @@
     state.open = false; state.minimized = false;
     stopStat();
     panel.classList.add('hidden');
-    bubble.classList.add('hidden');
+    var hideOnPanic = state.panicking && M.store.hideBubbleOnEscape !== false;
+    if (M.store.showBubble !== false && !hideOnPanic) bubble.classList.remove('hidden');
+    else bubble.classList.add('hidden');
     clearStage();
     closeSettings();
     document.activeElement && document.activeElement.blur && document.activeElement.blur();
@@ -354,8 +381,10 @@
     if (M.closeBossSim) M.closeBossSim();
     if (M.closeCommand) M.closeCommand();
     if (M.cancelFakeExport) M.cancelFakeExport();
-    var wasOpen = state.open || state.minimized || !drawer.classList.contains('hidden');
+    var wasOpen = state.open || state.minimized;
+    state.panicking = true;
     closePanel();
+    state.panicking = false;
     if (M.recordActivity) M.recordActivity('escape');
     var level = M.store.escapeLevel || 'light';
     if (level === 'deep' || level === 'actor') {
@@ -377,9 +406,23 @@
   M.escape = escape;
 
   // 标题栏按钮、悬浮球、拖拽与缩放
-  document.getElementById('mp-close').addEventListener('click', escape);
-  document.getElementById('mp-min').addEventListener('click', function () {
-    state.minimized = true; panel.classList.add('hidden'); bubble.classList.remove('hidden'); stopStat();
+  function minimize() {
+    state.minimized = true; panel.classList.add('hidden');
+    if (M.store.showBubble !== false) bubble.classList.remove('hidden');
+    stopStat();
+  }
+  ['mp-close', 'mp-close-mac'].forEach(function (id) {
+    document.getElementById(id).addEventListener('click', function () {
+      if (M.closeCommand) M.closeCommand();
+      if (M.cancelFakeExport) M.cancelFakeExport();
+      closePanel();
+    });
+  });
+  ['mp-min', 'mp-min-mac'].forEach(function (id) {
+    document.getElementById(id).addEventListener('click', minimize);
+  });
+  ['mp-max', 'mp-max-mac'].forEach(function (id) {
+    document.getElementById(id).addEventListener('click', toggleMaximize);
   });
   bubble.addEventListener('click', function () { openPanel(); });
   document.getElementById('mp-cmd-btn').addEventListener('click', function () { if (M.openCommand) M.openCommand(); });
@@ -387,12 +430,14 @@
   document.getElementById('mp-settings-btn').addEventListener('click', function () {
     state.tab = 'settings'; renderNav(); renderStage();
   });
-  document.getElementById('sd-close').addEventListener('click', closeSettings);
-
   (function draggable() {
     var bar = document.getElementById('mp-titlebar'), dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
-    bar.addEventListener('mousedown', function (e) {
+    bar.addEventListener('dblclick', function (e) {
       if (e.target.closest('button')) return;
+      toggleMaximize();
+    });
+    bar.addEventListener('mousedown', function (e) {
+      if (e.target.closest('button') || state.maximized) return;
       dragging = true; sx = e.clientX; sy = e.clientY; ox = panel.offsetLeft; oy = panel.offsetTop;
     });
     document.addEventListener('mousemove', function (e) {
@@ -424,8 +469,11 @@
   })();
   window.addEventListener('resize', applyPanelStyle);
 
-  // 启动：挂载伪装壳并恢复主题
+  // 启动：挂载伪装壳并恢复主题、窗口风格与最大化状态
   applyTheme();
+  applyWindowStyle();
+  state.maximized = !!M.store.panelMaximized;
+  applyMaximize();
   M.mountMask(M.store.mask);
   updateToday();
 })(window.Moyu);
