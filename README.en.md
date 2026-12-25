@@ -162,8 +162,8 @@ Subtle "doing work" micro-actions run automatically while disguised (cell select
 ## 🔒 Privacy & Limitations
 
 - **No network**: no backend, no analytics, no ads, no external assets. Everything runs locally in your browser.
-- **Not encryption**: DevTools reveals the source immediately. This only fends off a glance from across the room, never a formal review.
-- **Browser quirks**: hotkey interception, `blur` reliability, and favicon swapping vary by browser and enterprise policy.
+- **Not encryption**: DevTools reveals the source immediately. This only fends off a glance from across the room, never a formal review. Browser screenshots, screen recording, and screen sharing are not controllable from JS.
+- **Browser quirks**: Chrome/Edge are fully supported; Firefox lacks `EyeDropper` (manual HEX/RGB input still works); Safari has partial favicon/hotkey support. Enterprise DLP extensions or group policies may intercept hotkeys, clipboard, or `localStorage` — use the hidden entry (status-bar dot / `MOYU` in Excel's Name Box) if keys fail. See the Chinese README for the full troubleshooting checklist.
 - **Desktop-first**: designed for PC browsers, not mobile.
 
 ## 🤝 Contributing
@@ -177,7 +177,11 @@ Issues and PRs are welcome — new disguise shells, games, tools, or translation
 - [x] v1.3: idle micro-actions, 3 panic intensities, command palette, local achievements
 - [x] v1.4: full save coverage, remembered layout & dark theme, demo GIF, English README
 - [x] v1.5: excuse generator, fake-busy screenshot export, Konami easter egg
-- [ ] Future: custom disguise background upload, more shells & games
+- [x] v1.6: in-panel settings, Windows/macOS window chrome, maximize, sticky bubble, display manager, editable menu, screenshot tools
+- [x] v1.7: corner-flick fix, randomized idle actions & quiet mode, disguise draft persistence, multi-tab sync, scene presets, command aliases & history, hotkey conflict check, per-game save clearing
+- [ ] Future: custom screenshot disguise shell, fake loading states, PWA manifest, more shells & games
+
+See [CHANGELOG.md](./CHANGELOG.md) for the full history.
 
 ## 📄 License
 
