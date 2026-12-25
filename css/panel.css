@@ -146,3 +146,15 @@ body.moyu-dark .ach-item { background: #1e293b; border-color: #334155; }
 body.moyu-dark .ach-item.got { background: #3b300f; border-color: #a16207; }
 body.moyu-dark .ach-name { color: #e2e8f0; }
 body.moyu-dark .help-page .tool-kv span { color: #cbd5e1; }
+
+/* 展示管理 */
+.settings-page .sd-section.vis-wide { grid-column: 1 / -1; }
+.vis-group { margin-top: 10px; }
+.vis-group > b { font-size: 12px; color: #475569; }
+.vis-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.vis-item { display: inline-flex; align-items: center; cursor: pointer; padding: 4px 9px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; color: #64748b; background: #f8fafc; user-select: none; }
+.vis-item input { margin: 0 5px 0 0; accent-color: #2563eb; }
+.vis-item.on { background: #eff6ff; border-color: #93c5fd; color: #1e40af; font-weight: 600; }
+body.moyu-dark .vis-group > b { color: #cbd5e1; }
+body.moyu-dark .vis-item { background: #1e293b; border-color: #334155; color: #94a3b8; }
+body.moyu-dark .vis-item.on { background: #1d3557; border-color: #60a5fa; color: #bfdbfe; }

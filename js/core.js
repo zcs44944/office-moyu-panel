@@ -29,7 +29,9 @@
     showQuickHint: true,
     stats: {}, // { '2026-12-24': { seconds: 120 } }
     totalSeconds: 0,
-    recent: [] // 最近打开的游戏/工具 id
+    recent: [], // 最近打开的游戏/工具 id
+    visibleItems: null,   // null = 按 hiddenGroups 过滤；数组 = 自定义展示白名单
+    hiddenGroups: ['fun'] // 默认收起整活类工具，设置里可一键恢复
   };
 
   function safeGet(key, fallback) {
@@ -180,8 +182,17 @@
     };
   }
 
+  function isItemVisible(tab, id) {
+    var v = store.visibleItems;
+    if (Array.isArray(v)) return v.indexOf(tab + ':' + id) >= 0;
+    var list = tab === 'games' ? global.Moyu.games : global.Moyu.tools;
+    var item = list.find(function (x) { return x.id === id; });
+    return !(item && item.group && (store.hiddenGroups || []).indexOf(item.group) >= 0);
+  }
+
   global.Moyu = {
     VERSION: '1.0.0',
+    isItemVisible: isItemVisible,
     DEFAULTS: DEFAULTS,
     store: store,
     save: save,

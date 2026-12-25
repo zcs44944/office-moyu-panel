@@ -56,8 +56,12 @@
     });
   }
 
+  function visibleList(tab) {
+    var all = tab === 'games' ? M.games : tab === 'tools' ? M.tools : [];
+    return all.filter(function (x) { return M.isItemVisible(tab, x.id); });
+  }
   function renderSubbar() {
-    var items = state.tab === 'games' ? M.games : state.tab === 'tools' ? M.tools : null;
+    var items = (state.tab === 'games' || state.tab === 'tools') ? visibleList(state.tab) : null;
     if (!items) { subEl.innerHTML = ''; return; }
     subEl.innerHTML = items.map(function (it) {
       return '<button class="mp-chip' + (state.item === it.id ? ' active' : '') + '" data-item="' + esc(it.id) + '">' +
@@ -71,7 +75,7 @@
   function selectItem(id) {
     var list = state.tab === 'games' ? M.games : M.tools;
     var item = list.find(function (x) { return x.id === id; });
-    if (!item) return;
+    if (!item || !M.isItemVisible(state.tab, id)) return;
     state.item = id;
     M.audio.click();
     if (M.recordActivity) M.recordActivity('open:' + state.tab, id);
@@ -93,10 +97,12 @@
   function renderStage() {
     clearStage();
     if (state.tab === 'games' || state.tab === 'tools') {
-      var list = state.tab === 'games' ? M.games : M.tools;
+      var list = visibleList(state.tab);
       document.getElementById('mp-title').textContent = state.tab === 'games' ? '🎮 经典游戏' : '🧰 实用工具';
       if (list.length === 0) {
-        stage.innerHTML = '<div class="tool-wrap"><div class="m-card" style="text-align:center;padding:40px"><div style="font-size:32px">' + (state.tab === 'games' ? '🎮' : '🧰') + '</div><h3>本批次内容正在装配中</h3><p class="m-hint">后续提交会陆续加入更多' + (state.tab === 'games' ? '经典小游戏' : '实用小工具') + '。</p></div></div>';
+        stage.innerHTML = '<div class="tool-wrap"><div class="m-card" style="text-align:center;padding:40px"><div style="font-size:32px">' + (state.tab === 'games' ? '🎮' : '🧰') + '</div><h3>当前没有显示的项目</h3><p class="m-hint">去左侧「偏好设置 → 展示管理」勾选想显示的游戏或工具即可。</p><button class="m-btn primary" id="vis-goto">打开展示管理</button></div></div>';
+        var goto = document.getElementById('vis-goto');
+        if (goto) goto.addEventListener('click', function () { state.tab = 'settings'; renderNav(); renderStage(); });
         return;
       }
       if (!state.item || !list.some(function (x) { return x.id === state.item; })) {
@@ -237,6 +243,14 @@
         '<div class="m-row"><button class="m-btn sm" id="set-share">🔗 复制分享链接</button><button class="m-btn sm" id="set-export">⬇ 导出配置</button><button class="m-btn sm" id="set-import">⬆ 导入配置</button></div>' +
         '<p class="m-hint">分享链接只携带伪装壳、标题、水印文字；不含任何游戏存档或个人数据。</p>' +
         '<button class="m-btn danger sm" id="set-reset">清空全部本地数据与存档</button>' +
+      '</div>' +
+      '<div class="sd-section vis-wide"><h4>展示管理（自选工作台显示哪些项目）</h4>' +
+        '<p class="m-hint">勾选后只显示选中的项目，工作台标签与命令面板同步生效；游戏存档和设置不会丢失。🎭 为整活类，💻 为开发类。</p>' +
+        '<div class="m-row"><button class="m-btn sm" id="vis-all">全部显示</button>' +
+          '<button class="m-btn sm" id="vis-common">仅常用</button>' +
+          '<button class="m-btn sm" id="vis-nofun">隐藏整活</button>' +
+          '<button class="m-btn sm" id="vis-reset">恢复默认</button></div>' +
+        '<div id="vis-body"></div>' +
       '</div></div>';
 
     function bind(id, evt, fn) { var el = document.getElementById(id); if (el) el.addEventListener(evt, fn); }
@@ -304,6 +318,49 @@
       M.storage.clearAll();
       location.reload();
     });
+
+    // 展示管理：勾选具体项目或套用预设
+    var COMMON = [
+      'games:minesweeper', 'games:spider', 'games:snake', 'games:2048',
+      'tools:color-picker', 'tools:lottery', 'tools:what-to-eat', 'tools:pomodoro',
+      'tools:calculator', 'tools:converter', 'tools:todo', 'tools:json', 'tools:cron'
+    ];
+    function renderVisBody() {
+      var host = document.getElementById('vis-body'); if (!host) return;
+      function chips(tab, list) {
+        return '<div class="vis-group"><b>' + (tab === 'games' ? '🎮 经典游戏' : '🧰 实用工具') + '</b><div class="vis-chips">' +
+          list.map(function (it) {
+            var on = M.isItemVisible(tab, it.id);
+            var tag = it.group === 'fun' ? ' 🎭' : it.group === 'dev' ? ' 💻' : '';
+            return '<label class="vis-item' + (on ? ' on' : '') + '"><input type="checkbox" data-vis="' + tab + ':' + esc(it.id) + '"' +
+              (on ? ' checked' : '') + ' /><span>' + it.icon + ' ' + esc(it.name) + tag + '</span></label>';
+          }).join('') + '</div></div>';
+      }
+      host.innerHTML = chips('games', M.games) + chips('tools', M.tools);
+      host.querySelectorAll('[data-vis]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          var arr = [];
+          host.querySelectorAll('[data-vis]').forEach(function (x) { if (x.checked) arr.push(x.dataset.vis); });
+          M.store.visibleItems = arr; M.save();
+          cb.closest('.vis-item').classList.toggle('on', cb.checked);
+          renderNav();
+        });
+      });
+    }
+    function applyPreset(mode) {
+      if (mode === 'all') { M.store.visibleItems = null; M.store.hiddenGroups = []; }
+      else if (mode === 'common') { M.store.visibleItems = COMMON.filter(function (k) {
+        var p = k.split(':'); var list = p[0] === 'games' ? M.games : M.tools;
+        return list.some(function (x) { return x.id === p[1]; });
+      }); }
+      else { M.store.visibleItems = null; M.store.hiddenGroups = ['fun']; }
+      M.save(); renderNav(); openSettings();
+    }
+    bind('vis-all', 'click', function () { applyPreset('all'); });
+    bind('vis-common', 'click', function () { applyPreset('common'); });
+    bind('vis-nofun', 'click', function () { applyPreset('nofun'); });
+    bind('vis-reset', 'click', function () { applyPreset('nofun'); });
+    renderVisBody();
   }
   function closeSettings() {}
   M.openSettings = openSettings;
@@ -425,6 +482,14 @@
     document.getElementById(id).addEventListener('click', toggleMaximize);
   });
   bubble.addEventListener('click', function () { openPanel(); });
+  // 点击工作台外部自动收起（普通关闭，保留悬浮球）
+  document.addEventListener('mousedown', function (e) {
+    if (!state.open && !state.minimized) return;
+    if (e.target.closest && e.target.closest('#moyu-panel, #mp-bubble, .cmd-overlay, .boss-sim')) return;
+    if (M.closeCommand) M.closeCommand();
+    if (M.cancelFakeExport) M.cancelFakeExport();
+    closePanel();
+  });
   document.getElementById('mp-cmd-btn').addEventListener('click', function () { if (M.openCommand) M.openCommand(); });
   document.getElementById('mp-escape-btn').addEventListener('click', escape);
   document.getElementById('mp-settings-btn').addEventListener('click', function () {

@@ -7,9 +7,11 @@
   function allCommands() {
     var out = [];
     M.games.forEach(function (g, i) {
+      if (!M.isItemVisible('games', g.id)) return;
       out.push({ icon: g.icon, name: g.name, desc: g.desc || '', cat: '游戏', keys: g.id + ' game ' + (i + 1), run: function () { M.openPanel('games', g.id); } });
     });
     M.tools.forEach(function (t) {
+      if (!M.isItemVisible('tools', t.id)) return;
       out.push({ icon: t.icon, name: t.name, desc: t.desc || '', cat: '工具', keys: t.id + ' tool', run: function () { M.openPanel('tools', t.id); } });
     });
     Object.keys(M.masks).forEach(function (id) {
