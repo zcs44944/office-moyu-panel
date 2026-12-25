@@ -2,7 +2,7 @@
 (function (M) {
   'use strict';
   var GROUPS = {
-    fun: ['excuse', 'fake-shot', 'shot-edit'],
+    fun: ['excuse', 'fake-shot'],
     dev: ['json', 'timestamp', 'base64', 'regex', 'cron', 'radix', 'password', 'hash']
   };
   M.registerTool = function (def) {

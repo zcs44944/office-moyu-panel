@@ -104,6 +104,8 @@ button { cursor: pointer; }
 .eat-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 9px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); font-size: 12px; color: var(--text); }
 .eat-tag button { border: none; background: transparent; color: var(--muted); font-size: 14px; line-height: 1; padding: 0 2px; border-radius: 50%; }
 .eat-tag button:hover { color: #dc2626; background: #fee2e2; }
+.ic-drop { border: 2px dashed var(--border); text-align: center; padding: 22px 14px; cursor: pointer; }
+.ic-drop:hover { border-color: var(--accent); background: var(--surface-2); }
 
 /* ===== 工作台暗色主题：变量仅作用于浮层，伪装壳始终保持原样 ===== */
 body.moyu-dark #moyu-panel,

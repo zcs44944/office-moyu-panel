@@ -24,7 +24,7 @@ When someone walks past your desk, you don't need a "game site" — you need a s
 - **Zero dependencies, zero build**: No Node, no `npm install`, no bundler. Clone it and double-click `index.html` — works offline.
 - **7 convincing office shells**: Excel report, VS Code editor, Word spec, Outlook mail, server log console, SQL query panel, BI dashboard.
 - **Panic button first**: `Esc` instantly returns to a pure disguise, rewrites the browser tab title and favicon, and pauses games/audio — **silently, no toast**. Also supports custom hotkeys, blur-to-hide, and a flick-to-top-left-corner gesture.
-- **9 games + 19 real tools**: Minesweeper, Spider Solitaire, Snake, 2048, Tetris, Gomoku, Breakout, Memory, Tic-Tac-Toe — plus color picker, random lot, lunch wheel, Pomodoro, calculator, JSON/Cron/Regex tools, an excuse generator, and a fake-busy screenshot exporter.
+- **9 games + 23 real tools**: Minesweeper, Spider Solitaire, Snake, 2048, Tetris, Gomoku, Breakout, Memory, Tic-Tac-Toe — plus color picker, random lot, editable lunch menu, Pomodoro, screenshot annotation/mosaic, image compressor, quick replies, JSON/Cron/Regex tools, and more. Pick which items appear in your workstation.
 - **Fake "Export Report" action**: Click Export in Excel / Word / DB / BI to show a realistic progress dialog that hands you the workstation when it finishes. To an observer, you were exporting a report.
 - **Fork-friendly**: Plain modular JS; adding a shell, game, or tool is a single registration call. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
@@ -104,8 +104,9 @@ Panic intensity is configurable in **Preferences → Panic**:
 ### Customization
 
 - **Switch shells**: left sidebar "Quick Disguise", or `?mask=code` in the URL (`excel` / `code` / `word` / `mail` / `console` / `db` / `dashboard`).
-- **Preferences**: custom tab title, favicon URL, watermark text, log scroll speed, opacity, light/dark workstation theme, sound, hotkeys, panic intensity.
-- **Remembered layout**: panel position and size are saved automatically; use "Reset position" to re-center.
+- **Preferences** (inside the workstation, no drawer): custom tab title, favicon URL, watermark text, log scroll speed, opacity, light/dark workstation theme, Windows/macOS window buttons, maximize/restore, sound, hotkeys, panic intensity, and floating-bubble behavior.
+- **Display manager**: check exactly which games/tools appear in the tabs and command palette, or use presets (All / Essentials / Hide fun / Reset). Fun tools are hidden by default.
+- **Remembered layout**: panel position, maximized state, and size are saved automatically; click outside the panel to close it (the bottom-right 🐟 bubble stays so you can reopen it).
 - **Share link**: copies a URL carrying only your shell, title, and watermark — no personal data.
 - **Export / import config**: JSON backup, or wipe all local data and save files.
 
@@ -133,7 +134,7 @@ Subtle "doing work" micro-actions run automatically while disguised (cell select
 - [x] 2048 (undo, high score)
 - [x] Tetris / Gomoku (2P & AI) / Breakout / Memory / Tic-Tac-Toe (unbeatable AI)
 
-### Practical tools (19)
+### Practical tools (23, 21 shown by default)
 
 - [x] Screen color picker (EyeDropper API) + HEX/RGB/HSL + gradient generator
 - [x] Random lot cards / Lunch wheel
@@ -141,8 +142,11 @@ Subtle "doing work" micro-actions run automatically while disguised (cell select
 - [x] Todo list / Dice & random numbers
 - [x] Calculator / Unit converter / Text toolkit
 - [x] JSON formatter / Timestamp / Base64 & URL / Regex tester / Cron preview / Radix / Password generator
-- [x] Excuse generator (5 categories, custom entries, one-click copy)
-- [x] Fake-busy screenshot (export current disguise as PNG, `Alt + S` shortcut)
+- [x] Screenshot annotator (`Ctrl+V` paste, mosaic, pen, text, export PNG)
+- [x] Image compressor / converter (WebP / JPEG / PNG with size comparison)
+- [x] Quick work replies (one-click copy, editable)
+- [x] Stopwatch & countdown timer
+- [x] 🎭 Fun (hidden by default): excuse generator, fake-busy screenshot (`Alt + S`)
 
 ### Panic & polish
 
