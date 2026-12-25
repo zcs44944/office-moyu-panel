@@ -1,0 +1,13 @@
+{
+  "name": "office-moyu-panel · 打工人摸鱼工作台",
+  "short_name": "摸鱼工作台",
+  "description": "纯前端办公伪装面板：多套办公伪装壳、一键保命、经典小游戏与实用小工具。零依赖、离线可用。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f6e43",
+  "icons": [
+    { "src": "docs/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

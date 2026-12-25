@@ -64,6 +64,8 @@ python -m http.server 8080
 
 不需要 `npm install`，不需要任何构建工具。
 
+> 附带 `manifest.webmanifest`，通过 GitHub Pages 或本地服务打开时，可在浏览器菜单「安装应用 / 添加到主屏幕」把它装成独立桌面窗口，打开即伪装界面（`file://` 双击打开不支持安装，但功能完整）。
+
 ## 📖 详细使用指南
 
 ### 第一次打开
