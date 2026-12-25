@@ -98,3 +98,37 @@ button { cursor: pointer; }
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* ===== 工作台暗色主题：变量仅作用于浮层，伪装壳始终保持原样 ===== */
+body.moyu-dark #moyu-panel,
+body.moyu-dark #settings-drawer,
+body.moyu-dark .cmd-overlay {
+  --accent: #60a5fa;
+  --accent-hover: #3b82f6;
+  --accent-soft: #1e3a5f;
+  --border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --surface: #1e293b;
+  --surface-2: #0f172a;
+  --danger: #f87171;
+  --success: #4ade80;
+}
+body.moyu-dark #moyu-panel .m-btn,
+body.moyu-dark #settings-drawer .m-btn,
+body.moyu-dark #moyu-panel .m-input,
+body.moyu-dark #moyu-panel .m-select,
+body.moyu-dark #moyu-panel .m-textarea,
+body.moyu-dark #settings-drawer .m-input,
+body.moyu-dark #settings-drawer .m-select,
+body.moyu-dark #moyu-panel .m-card { background: var(--surface); color: var(--text); }
+body.moyu-dark #moyu-panel .m-btn:hover,
+body.moyu-dark #settings-drawer .m-btn:hover { background: #334155; border-color: #475569; }
+body.moyu-dark #moyu-panel .m-btn.danger { border-color: #7f1d1d; }
+body.moyu-dark #moyu-panel .m-btn.danger:hover,
+body.moyu-dark #settings-drawer .m-btn.danger:hover { background: #3b1d1d; }
+body.moyu-dark #moyu-panel .game-overlay { background: rgba(15, 23, 42, .84); }
+body.moyu-dark #moyu-panel ::selection,
+body.moyu-dark #settings-drawer ::selection { background: #3b82f6; color: #fff; }
+body.moyu-dark ::-webkit-scrollbar-thumb { background: #475569; }
+body.moyu-dark ::-webkit-scrollbar-thumb:hover { background: #64748b; }

@@ -18,6 +18,9 @@
     logSpeed: 750,
     panelWidth: 920,
     panelHeight: 630,
+    panelLeft: null,      // null = 居中，拖拽后保存像素位置
+    panelTop: null,
+    theme: 'light',       // light / dark，仅作用于工作台浮层，不影响伪装壳
     opacity: 1,
     showQuickHint: true,
     stats: {}, // { '2026-12-24': { seconds: 120 } }

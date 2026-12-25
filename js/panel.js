@@ -212,6 +212,12 @@
         '<p class="m-hint">快捷键格式如 Esc / Ctrl+Q / Ctrl+Shift+M。部分企业浏览器会拦截按键或失焦事件，请勿将其作为唯一防线。</p>' +
       '</div>' +
       '<div class="sd-section"><h4>外观与声音</h4>' +
+        '<label class="m-label">工作台主题（仅作用于工作台，不影响伪装壳）</label>' +
+        '<select class="m-select" id="set-theme" style="width:100%">' +
+          '<option value="light"' + (s.theme !== 'dark' ? ' selected' : '') + '>☀ 浅色 · 默认</option>' +
+          '<option value="dark"' + (s.theme === 'dark' ? ' selected' : '') + '>🌙 暗色 · 夜间护眼</option>' +
+        '</select>' +
+        '<div class="sd-row"><span>工作台位置</span><button class="m-btn sm" id="set-resetpos">居中重置</button></div>' +
         '<div class="sd-row"><span>显示水印</span><label class="m-switch"><input type="checkbox" id="set-wm"' + (s.watermark ? ' checked' : '') + '/><span></span></label></div>' +
         '<label class="m-label">水印文字</label><input class="m-input" id="set-wmtext" style="width:100%" value="' + esc(s.watermarkText) + '" />' +
         '<div class="sd-row"><span>游戏音效（默认关闭）</span><label class="m-switch"><input type="checkbox" id="set-sound"' + (s.sound ? ' checked' : '') + '/><span></span></label></div>' +
@@ -244,6 +250,8 @@
     bind('set-corner', 'change', function (e) { s.cornerEscape = e.target.checked; M.save(); });
     bind('set-wm', 'change', function (e) { s.watermark = e.target.checked; M.save(); M.mountMask(s.mask); renderNav(); });
     bind('set-wmtext', 'change', function (e) { s.watermarkText = e.target.value.trim(); M.save(); M.mountMask(s.mask); });
+    bind('set-theme', 'change', function (e) { s.theme = e.target.value; applyTheme(); M.save(); });
+    bind('set-resetpos', 'click', function () { s.panelLeft = null; s.panelTop = null; applyPanelStyle(); M.save(); });
     bind('set-sound', 'change', function (e) { s.sound = e.target.checked; M.save(); });
     bind('set-exportauto', 'change', function (e) { s.exportAutoOpen = e.target.checked; M.save(); });
     bind('set-logspeed', 'change', function (e) { s.logSpeed = M.util.clamp(+e.target.value || 750, 250, 5000); M.save(); M.mountMask(s.mask); });
@@ -273,6 +281,7 @@
           try {
             var obj = JSON.parse(reader.result);
             Object.assign(M.store, obj); M.save();
+            applyTheme(); applyPanelStyle();
             M.mountMask(M.store.mask); openSettings(); updateToday(); M.util.toast('配置已导入');
           } catch (err) { M.util.toast('文件格式不正确'); }
         };
@@ -298,10 +307,22 @@
   }
 
   /* ===== 面板显隐与保命 ===== */
+  function applyTheme() {
+    document.body.classList.toggle('moyu-dark', M.store.theme === 'dark');
+  }
   function applyPanelStyle() {
-    panel.style.width = Math.min(M.store.panelWidth, window.innerWidth - 24) + 'px';
-    panel.style.height = Math.min(M.store.panelHeight, window.innerHeight - 24) + 'px';
+    var w = Math.min(M.store.panelWidth, window.innerWidth - 24);
+    var h = Math.min(M.store.panelHeight, window.innerHeight - 24);
+    panel.style.width = w + 'px';
+    panel.style.height = h + 'px';
     panel.style.opacity = M.store.opacity;
+    if (M.store.panelLeft != null && M.store.panelTop != null) {
+      panel.style.left = M.util.clamp(M.store.panelLeft, -w + 120, window.innerWidth - 120) + 'px';
+      panel.style.top = M.util.clamp(M.store.panelTop, 0, window.innerHeight - 40) + 'px';
+    } else {
+      panel.style.left = '';
+      panel.style.top = '';
+    }
   }
   function openPanel(tab, item) {
     state.minimized = false;
@@ -376,7 +397,13 @@
       panel.style.left = M.util.clamp(ox + e.clientX - sx, -panel.offsetWidth + 120, window.innerWidth - 120) + 'px';
       panel.style.top = M.util.clamp(oy + e.clientY - sy, 0, window.innerHeight - 40) + 'px';
     });
-    document.addEventListener('mouseup', function () { dragging = false; });
+    document.addEventListener('mouseup', function () {
+      if (!dragging) return;
+      dragging = false;
+      M.store.panelLeft = panel.offsetLeft;
+      M.store.panelTop = panel.offsetTop;
+      M.save();
+    });
   })();
   (function resizable() {
     var rz = document.getElementById('mp-resizer'), dragging = false, sx = 0, sy = 0, ow = 0, oh = 0;
@@ -394,7 +421,8 @@
   })();
   window.addEventListener('resize', applyPanelStyle);
 
-  // 启动：挂载伪装壳
+  // 启动：挂载伪装壳并恢复主题
+  applyTheme();
   M.mountMask(M.store.mask);
   updateToday();
 })(window.Moyu);
