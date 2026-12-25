@@ -24,7 +24,7 @@ When someone walks past your desk, you don't need a "game site" — you need a s
 - **Zero dependencies, zero build**: No Node, no `npm install`, no bundler. Clone it and double-click `index.html` — works offline.
 - **7 convincing office shells**: Excel report, VS Code editor, Word spec, Outlook mail, server log console, SQL query panel, BI dashboard.
 - **Panic button first**: `Esc` instantly returns to a pure disguise, rewrites the browser tab title and favicon, and pauses games/audio — **silently, no toast**. Also supports custom hotkeys, blur-to-hide, and a flick-to-top-left-corner gesture.
-- **9 games + 17 real tools**: Minesweeper, Spider Solitaire, Snake, 2048, Tetris, Gomoku, Breakout, Memory, Tic-Tac-Toe — plus color picker, random lot, lunch wheel, Pomodoro, calculator, JSON/Cron/Regex tools and more.
+- **9 games + 19 real tools**: Minesweeper, Spider Solitaire, Snake, 2048, Tetris, Gomoku, Breakout, Memory, Tic-Tac-Toe — plus color picker, random lot, lunch wheel, Pomodoro, calculator, JSON/Cron/Regex tools, an excuse generator, and a fake-busy screenshot exporter.
 - **Fake "Export Report" action**: Click Export in Excel / Word / DB / BI to show a realistic progress dialog that hands you the workstation when it finishes. To an observer, you were exporting a report.
 - **Fork-friendly**: Plain modular JS; adding a shell, game, or tool is a single registration call. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
@@ -95,7 +95,9 @@ Panic intensity is configurable in **Preferences → Panic**:
 | `Alt + M` | Toggle workstation |
 | `Alt + 1` ~ `Alt + 9` | Jump directly to game #N |
 | `Ctrl + /` or `Alt + K` | Command palette — search any game, tool, or disguise |
+| `Alt + S` | Export the current disguise as a PNG (fake-busy screenshot) |
 | Flick mouse to top-left corner | Physical panic trigger (toggleable) |
+| `↑ ↑ ↓ ↓ ← → ← → B A` | Konami easter egg — "Boss Is Coming" simulator |
 
 > Note: Some browsers reserve `Ctrl + K` for the address bar, so `Ctrl + /` is the primary command palette shortcut. Enterprise browsers or security extensions may block hotkeys or `blur` events — don't rely on them as your only line of defense.
 
@@ -131,7 +133,7 @@ Subtle "doing work" micro-actions run automatically while disguised (cell select
 - [x] 2048 (undo, high score)
 - [x] Tetris / Gomoku (2P & AI) / Breakout / Memory / Tic-Tac-Toe (unbeatable AI)
 
-### Practical tools (17)
+### Practical tools (19)
 
 - [x] Screen color picker (EyeDropper API) + HEX/RGB/HSL + gradient generator
 - [x] Random lot cards / Lunch wheel
@@ -139,6 +141,8 @@ Subtle "doing work" micro-actions run automatically while disguised (cell select
 - [x] Todo list / Dice & random numbers
 - [x] Calculator / Unit converter / Text toolkit
 - [x] JSON formatter / Timestamp / Base64 & URL / Regex tester / Cron preview / Radix / Password generator
+- [x] Excuse generator (5 categories, custom entries, one-click copy)
+- [x] Fake-busy screenshot (export current disguise as PNG, `Alt + S` shortcut)
 
 ### Panic & polish
 
@@ -146,7 +150,7 @@ Subtle "doing work" micro-actions run automatically while disguised (cell select
 - [x] 3 panic intensities (Light / Deep / Actor)
 - [x] Fake export progress dialog
 - [x] Light / dark workstation theme (never affects the disguise)
-- [x] Local achievements & rank (13 silent badges, no popups)
+- [x] Konami "Boss Is Coming" easter egg + local achievements & rank (14 silent badges, no popups)
 - [x] `Ctrl + /` command palette
 - [x] Auto-save resume for all 9 games
 - [x] Config export / import, URL sharing
@@ -168,6 +172,7 @@ Issues and PRs are welcome — new disguise shells, games, tools, or translation
 - [x] v1.0–v1.2: screenshots, silent panic, detailed guide, fake export, Outlook, auto-save
 - [x] v1.3: idle micro-actions, 3 panic intensities, command palette, local achievements
 - [x] v1.4: full save coverage, remembered layout & dark theme, demo GIF, English README
+- [x] v1.5: excuse generator, fake-busy screenshot export, Konami easter egg
 - [ ] Future: custom disguise background upload, more shells & games
 
 ## 📄 License

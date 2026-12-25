@@ -40,6 +40,11 @@
       M.togglePanel();
       return;
     }
+    if (match(e, 'Alt+S')) {
+      e.preventDefault();
+      if (M.exportMaskScreenshot) M.exportMaskScreenshot();
+      return;
+    }
     // Alt+1~9 快速切换到对应游戏（面板开/关都生效）
     if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
       var idx = parseInt(e.key, 10) - 1;

@@ -20,7 +20,8 @@
     { id: 'games-all', icon: '🏆', name: '游戏厅常客', desc: '玩过全部 9 款游戏' },
     { id: 'win-spider', icon: '🕷️', name: '八套收官', desc: '通关一局蜘蛛纸牌' },
     { id: 'win-mines', icon: '💣', name: '排雷专家', desc: '赢下一局扫雷' },
-    { id: 'win-2048', icon: '🔢', name: '2048 达成', desc: '合成出 2048' }
+    { id: 'win-2048', icon: '🔢', name: '2048 达成', desc: '合成出 2048' },
+    { id: 'konami', icon: '👔', name: '老板来了', desc: '触发一次 Konami 彩蛋' }
   ];
   function state() {
     return {
@@ -58,6 +59,7 @@
     pass('win-spider', (c.wins.spider || 0) >= 1);
     pass('win-mines', (c.wins.minesweeper || 0) >= 1);
     pass('win-2048', (c.wins['2048'] || 0) >= 1);
+    pass('konami', (c.konami || 0) >= 1);
     if (fresh.length) {
       M.storage.set(K.unlocked, u);
       M.bus.emit('achievement', fresh);
@@ -68,6 +70,7 @@
     var s = state(), c = s.counters;
     if (type === 'escape') c.escapes = (c.escapes || 0) + 1;
     else if (type === 'export') c.exports = (c.exports || 0) + 1;
+    else if (type === 'konami') c.konami = (c.konami || 0) + 1;
     else if (type === 'win') { c.wins = c.wins || {}; c.wins[payload] = (c.wins[payload] || 0) + 1; }
     else if (type === 'open:games' && s.games.indexOf(payload) < 0) s.games.push(payload);
     else if (type === 'open:tools' && s.tools.indexOf(payload) < 0) s.tools.push(payload);

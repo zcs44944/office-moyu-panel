@@ -28,6 +28,7 @@
       M.util.copy(u.toString());
     } });
     out.push({ icon: '🛡', name: '一键保命', desc: '立即切回纯伪装界面', cat: '动作', keys: 'escape', run: function () { M.escape(); } });
+    out.push({ icon: '📸', name: '导出伪装截图', desc: '把当前伪装界面保存为 PNG（Alt+S）', cat: '动作', keys: 'screenshot png fake busy', run: function () { if (M.exportMaskScreenshot) M.exportMaskScreenshot(); } });
     return out;
   }
 

@@ -135,12 +135,14 @@
         row('Alt + M', '召唤 / 关闭摸鱼工作台') +
         row('Alt + 1 ~ Alt + 9', '直接打开对应序号的游戏') +
         row('Ctrl + / 或 Alt + K', '打开命令面板，输入关键字直达任意游戏/工具/伪装壳') +
+        row('Alt + S', '把当前伪装界面直接导出为 PNG 图片（可用作假忙碌截图）') +
         row('Excel 名称框输入 MOYU + 回车', '彩蛋召唤入口') +
+        row('↑ ↑ ↓ ↓ ← → ← → B A', 'Konami 彩蛋：「老板来了」模拟器') +
       '</div>' +
       '<div class="m-card" style="margin-top:12px"><b>伪装与设置</b>' +
         row('左侧「快速切换伪装」', '7 套外壳一键切换：Excel / VS Code / Word / Outlook / 日志 / 数据库 / BI 看板') +
         row('伪装页「导出报表」按钮', '弹出逼真导出进度条，走完顺势呼出工作台；Esc 会安全取消') +
-        row('左侧「摸鱼记录」', '今日/累计时长、14 天趋势、13 个本地成就徽章（静默解锁，不弹窗）') +
+        row('左侧「摸鱼记录」', '今日/累计时长、14 天趋势、14 个本地成就徽章（静默解锁，不弹窗）') +
         row('左侧「偏好设置」', '自定义标题、favicon、水印、快捷键、保命强度、音效、透明度') +
         row('左下角「保命」按钮', '与 Esc 等效，适合鼠标操作') +
         row('左下角「设置」按钮', '打开设置抽屉') +
@@ -349,6 +351,7 @@
   }
   function togglePanel() { if (isPanelOpen()) closePanel(); else openPanel(); }
   function escape() {
+    if (M.closeBossSim) M.closeBossSim();
     if (M.closeCommand) M.closeCommand();
     if (M.cancelFakeExport) M.cancelFakeExport();
     var wasOpen = state.open || state.minimized || !drawer.classList.contains('hidden');
