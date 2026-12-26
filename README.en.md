@@ -181,7 +181,7 @@ Issues and PRs are welcome — new disguise shells, games, tools, or translation
 - [x] v1.6: in-panel settings, Windows/macOS window chrome, maximize, sticky bubble, display manager, editable menu, screenshot tools
 - [x] v1.7: corner-flick fix, randomized idle actions & quiet mode, disguise draft persistence, multi-tab sync, scene presets, command aliases & history, hotkey conflict check, per-game save clearing
 - [x] v1.8: compatibility docs, fake loading states, PWA manifest, 3 more tools
-- [x] v1.9: custom screenshot disguise shell (upload, auto-compress, hotzone summon)
+- [x] v1.9: custom screenshot disguise shell (upload, auto-compress, hotzone summon), PWA install support with network-first service worker
 - [ ] Future: more shells & games
 
 See [CHANGELOG.md](./CHANGELOG.md) for the full history.
