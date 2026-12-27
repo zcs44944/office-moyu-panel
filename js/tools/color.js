@@ -87,7 +87,9 @@
           kv('HSL', 'hsl(' + hsl[0] + ', ' + hsl[1] + '%, ' + hsl[2] + '%)') +
           '<div class="m-row" style="margin-top:10px"><button class="m-btn sm" data-copy="' + hex + '">复制 HEX</button>' +
           '<button class="m-btn sm" data-copy="rgb(' + rgb.join(', ') + ')">复制 RGB</button>' +
-          '<button class="m-btn sm" data-copy="hsl(' + hsl[0] + ', ' + hsl[1] + '%, ' + hsl[2] + '%)">复制 HSL</button></div>';
+          '<button class="m-btn sm" data-copy="hsl(' + hsl[0] + ', ' + hsl[1] + '%, ' + hsl[2] + '%)">复制 HSL</button>' +
+          '<button class="m-btn sm" data-handoff="text" data-color="' + hex + '">→ 文本处理</button>' +
+          '<button class="m-btn sm" data-handoff="json" data-color="' + hex + '" data-rgb="rgb(' + rgb.join(', ') + ')" data-hsl="hsl(' + hsl[0] + ', ' + hsl[1] + '%, ' + hsl[2] + '%)">→ JSON</button></div>';
         var scale = '';
         for (var i = 5; i >= 1; i--) scale += '<div style="background:' + mix(hex, '#ffffff', i / 6) + '" title="+' + (i * 15) + '%"></div>';
         scale += '<div style="background:' + hex + '"></div>';
@@ -99,6 +101,17 @@
           '<div class="tool-kv"><span>与黑色文字</span><b>' + cb + ':1 ' + (+cb >= 4.5 ? '✅ AA' : '⚠️ 偏低') + '</b></div>';
         w.querySelectorAll('[data-copy]').forEach(function (b) {
           b.addEventListener('click', function () { ctx.copy(b.dataset.copy); });
+        });
+        w.querySelectorAll('[data-handoff]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var isJson = b.dataset.handoff === 'json';
+            var payload = isJson
+              ? { color: b.dataset.color, rgb: b.dataset.rgb, hsl: b.dataset.hsl }
+              : b.dataset.color;
+            M.handoff.set(b.dataset.handoff, payload);
+            M.openPanel('tools', isJson ? 'json' : 'text-tools');
+            ctx.toast('已把颜色带入' + (isJson ? 'JSON 工具' : '文本处理'));
+          });
         });
       }
       w.querySelector('#co-palette').innerHTML = PRESET.map(function (c) {

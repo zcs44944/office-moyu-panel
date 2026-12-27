@@ -195,8 +195,17 @@
     return !(item && item.group && (store.hiddenGroups || []).indexOf(item.group) >= 0);
   }
 
+  // 工具间轻量数据交接（一次性消费，不落盘）
+  var handoff = {};
+  function setHandoff(key, data) { handoff[key] = data; }
+  function takeHandoff(key) {
+    if (!(key in handoff)) return null;
+    var data = handoff[key]; delete handoff[key]; return data;
+  }
+
   global.Moyu = {
     VERSION: '1.0.0',
+    handoff: { set: setHandoff, take: takeHandoff },
     isItemVisible: isItemVisible,
     DEFAULTS: DEFAULTS,
     store: store,

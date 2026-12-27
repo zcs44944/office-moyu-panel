@@ -165,6 +165,9 @@
       w.querySelector('#tx-clear').addEventListener('click', function () {
         w.querySelector('#tx-in').value = ''; w.querySelector('#tx-out').value = ''; stat();
       });
+      var incoming = M.handoff.take('text');
+      if (incoming) w.querySelector('#tx-in').value = incoming;
+      stat();
       return function () {};
     }
   });

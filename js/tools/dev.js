@@ -32,6 +32,12 @@
         try { setOut(JSON.parse(w.querySelector('#js-in').value)); } catch (e) { setOut('不是合法的 JSON 字符串：' + e.message, false); }
       });
       w.querySelector('#js-copy').addEventListener('click', function () { ctx.copy(w.querySelector('#js-out').value); });
+      var incoming = M.handoff.take('json');
+      if (incoming) {
+        var formatted = JSON.stringify(incoming, null, 2);
+        w.querySelector('#js-in').value = formatted;
+        setOut(formatted, true);
+      }
       return function () {};
     }
   });

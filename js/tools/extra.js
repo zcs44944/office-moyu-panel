@@ -25,6 +25,7 @@
                 '<span class="m-label">字号</span><input class="m-input" id="se-size" type="number" min="10" max="48" value="18" style="width:60px" /></div>' +
               '<div class="m-row" style="margin-top:10px"><button class="m-btn sm" id="se-undo">↩ 撤销</button>' +
                 '<button class="m-btn sm" id="se-clear">清空标注</button>' +
+                '<button class="m-btn sm" id="se-to-compress">→ 图片压缩</button>' +
                 '<button class="m-btn primary sm" id="se-save" style="margin-left:auto">⬇ 导出 PNG</button></div>' +
             '</div>' +
           '</div>' +
@@ -129,6 +130,17 @@
         if (!canvas || !base) return;
         pushHistory(); g.putImageData(base, 0, 0);
       });
+      w.querySelector('#se-to-compress').addEventListener('click', function () {
+        if (!canvas) { ctx.toast('请先载入一张图片'); return; }
+        try {
+          canvas.toBlob(function (blob) {
+            if (!blob) { ctx.toast('生成图片失败，请重试'); return; }
+            M.handoff.set('image', new File([blob], 'annotated.png', { type: 'image/png' }));
+            M.openPanel('tools', 'image-compress');
+            ctx.toast('已把标注后的图片带入压缩工具');
+          }, 'image/png');
+        } catch (e) { ctx.toast('当前浏览器不支持图片转换，请改用导出 PNG'); }
+      });
       w.querySelector('#se-save').addEventListener('click', function () {
         if (!canvas) { ctx.toast('请先载入一张图片'); return; }
         try { canvas.toBlob(function (blob) {
@@ -222,6 +234,8 @@
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
       });
+      var incoming = M.handoff.take('image');
+      if (incoming) load(incoming);
       return function () {};
     }
   });
