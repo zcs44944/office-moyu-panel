@@ -1,4 +1,4 @@
-/* 6 套办公伪装壳：Excel / IDE / Word / Console / Database / Dashboard */
+/* 7 套办公伪装壳：Excel / IDE / Word / Console / Database / Dashboard / Mail + 自定义截图壳 */
 (function (M) {
   'use strict';
   var esc = M.util.esc;

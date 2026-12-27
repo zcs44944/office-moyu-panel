@@ -34,7 +34,7 @@
 
 ## 📷 效果预览
 
-<img src="docs/demo.gif" alt="office-moyu-panel 演示动画" width="800" />
+<img src="docs/demo.gif" alt="office-moyu-panel 演示动画" width="720" />
 
 <details>
 <summary>查看静态截图对比</summary>
@@ -48,6 +48,10 @@
 | Outlook 邮件客户端 | 蜘蛛纸牌工作台（自己视角） |
 | --- | --- |
 | <img src="docs/preview-mail.webp" alt="Outlook 伪装效果" /> | <img src="docs/preview-play.webp" alt="蜘蛛纸牌工作台效果" /> |
+
+| 暗色主题工作台（仅作用于浮层，不影响伪装壳） | 自定义截图伪装壳 |
+| --- | --- |
+| <img src="docs/preview-dark.webp" alt="暗色主题工作台效果" /> | 在「偏好设置 → 伪装外壳」上传任意工作界面截图即可 |
 
 </details>
 
@@ -248,17 +252,21 @@ office-moyu-panel/
 │   ├── favicon.js        # 动态 SVG favicon 与标题
 │   ├── hotkey.js         # 快捷键 / 失焦 / 甩鼠标触发
 │   ├── audio.js          # Web Audio 合成音效（无音频文件）
-│   ├── masks.js          # 7 套伪装壳渲染与交互
+│   ├── masks.js          # 7 套伪装壳 + 自定义截图壳
+│   ├── sync.js           # 多标签页同步伪装与保命
 │   ├── command.js        # Ctrl+/ 命令面板
 │   ├── achievements.js   # 本地成就与等级
 │   ├── easter.js         # Konami 彩蛋
 │   ├── panel.js          # 工作台、设置、统计、分享
 │   ├── games/            # 9 款小游戏（registry + 各游戏独立文件）
-│   └── tools/            # 19 个小工具（registry + 分类模块）
-├── docs/                 # 演示 GIF、WebP 效果图与赞赏码
+│   └── tools/            # 26 个小工具（registry + 分类模块）
+├── docs/                 # 演示 GIF、WebP 效果图、PWA 图标与赞赏码
+├── manifest.webmanifest  # PWA 安装清单
+├── sw.js                 # 轻量 Service Worker（网络优先，仅离线兜底）
 ├── LICENSE               # MIT
 ├── README.md             # 简体中文
 ├── README.en.md          # English
+├── CHANGELOG.md          # 更新日志
 └── CONTRIBUTING.md
 ```
 
@@ -305,7 +313,8 @@ office-moyu-panel/
 - [x] v1.7 甩鼠标保命修复、微动作随机化与安静模式、外壳假内容持久化、多标签同步、场景预设、命令别名与历史、快捷键冲突检测、按游戏清存档
 - [x] v1.8 浏览器兼容与企业策略排查、假加载状态、PWA manifest、Base64 图片/Markdown/随机测试数据工具
 - [x] v1.9 自定义截图伪装壳（上传即切换、自动压缩、热区召唤）
-- [ ] 后续：更多伪装壳与小游戏
+- [ ] v2.0 配置导出分档、工具联动、Fork 自检页
+- [ ] 维护期：按需补新伪装壳（GitLab PR 审查页 / 飞书多维表格），坚持零依赖与双击即用
 
 完整版本记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
