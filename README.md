@@ -297,7 +297,7 @@ office-moyu-panel/
 - 新增轻量小游戏或小工具
 - 提升伪装拟真度与交互细节
 
-新增模块只需在 `js/games/` 或 `js/tools/` 下实现 `{ id, name, icon, mount(parent, ctx) }` 并调用 `M.registerGame(...)` / `M.registerTool(...)`，然后在 `index.html` 引入脚本即可。完整约定与代码示例见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+新增模块只需在 `js/games/` 或 `js/tools/` 下实现 `{ id, name, icon, mount(parent, ctx) }` 并调用 `M.registerGame(...)` / `M.registerTool(...)`，然后在 `index.html` 引入脚本即可。改完打开 `index.html?selfcheck=1` 可一键遍历全部伪装壳与模块自检。完整约定与代码示例见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
 ## 🗺️ Roadmap
 
@@ -314,7 +314,7 @@ office-moyu-panel/
 - [x] v1.7 甩鼠标保命修复、微动作随机化与安静模式、外壳假内容持久化、多标签同步、场景预设、命令别名与历史、快捷键冲突检测、按游戏清存档
 - [x] v1.8 浏览器兼容与企业策略排查、假加载状态、PWA manifest、Base64 图片/Markdown/随机测试数据工具
 - [x] v1.9 自定义截图伪装壳（上传即切换、自动压缩、热区召唤）
-- [ ] v2.0 配置导出分档、工具联动、Fork 自检页
+- [x] v2.0 配置导出分档、工具联动、一键自检（`index.html?selfcheck=1`）
 - [ ] 维护期：按需补新伪装壳（GitLab PR 审查页 / 飞书多维表格），坚持零依赖与双击即用
 
 完整版本记录见 [CHANGELOG.md](./CHANGELOG.md)。
