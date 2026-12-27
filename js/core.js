@@ -202,7 +202,7 @@
     store: store,
     save: save,
     bus: bus,
-    storage: { get: safeGet, set: safeSet, remove: safeRemove, clearAll: clearAll },
+    storage: { ns: NS, get: safeGet, set: safeSet, remove: safeRemove, clearAll: clearAll },
     masks: {},
     games: [],
     tools: [],

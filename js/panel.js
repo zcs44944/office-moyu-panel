@@ -275,8 +275,14 @@
         '<input type="range" id="set-opacity" min="0.65" max="1" step="0.05" value="' + s.opacity + '" style="width:100%" />' +
       '</div>' +
       '<div class="sd-section"><h4>分享与数据</h4>' +
-        '<div class="m-row"><button class="m-btn sm" id="set-share">🔗 复制分享链接</button><button class="m-btn sm" id="set-export">⬇ 导出配置</button><button class="m-btn sm" id="set-import">⬆ 导入配置</button></div>' +
-        '<p class="m-hint">分享链接只携带伪装壳、标题、水印文字；不含任何游戏存档或个人数据。</p>' +
+        '<label class="m-label">导出内容范围</label>' +
+        '<select class="m-select" id="set-export-scope" style="width:100%">' +
+          '<option value="config">仅外观配置（推荐分享给朋友，不含成绩）</option>' +
+          '<option value="saves">配置 + 游戏存档与草稿</option>' +
+          '<option value="all">完整备份（配置 + 存档 + 成就统计）</option>' +
+        '</select>' +
+        '<div class="m-row"><button class="m-btn sm" id="set-share">🔗 复制分享链接</button><button class="m-btn sm" id="set-export">⬇ 导出</button><button class="m-btn sm" id="set-import">⬆ 导入</button></div>' +
+        '<p class="m-hint">分享链接只携带伪装壳、标题、水印文字；导出文件按上方范围打包，导入时自动识别并恢复所含内容。</p>' +
         '<button class="m-btn danger sm" id="set-reset">清空全部本地数据与存档</button>' +
       '</div>' +
       '<div class="sd-section vis-wide"><h4>游戏存档管理</h4>' +
@@ -390,8 +396,31 @@
       M.util.copy(u.toString());
     });
     bind('set-export', 'click', function () {
-      M.util.download('moyu-config.json', JSON.stringify(s, null, 2));
-      M.util.toast('配置已导出');
+      var scope = (document.getElementById('set-export-scope') || {}).value || 'config';
+      var cfg = {};
+      Object.keys(M.store).forEach(function (k) {
+        if (k !== 'stats' && k !== 'totalSeconds' && k !== 'recent') cfg[k] = M.store[k];
+      });
+      var pkg = { format: 'office-moyu-panel', version: 1, scope: scope, exportedAt: new Date().toISOString(), config: cfg };
+      if (scope !== 'config') {
+        var ns = M.storage.ns, saves = {}, stats = {};
+        var statNames = { stats: 1, totalSeconds: 1, recent: 1 };
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          if (!key || key.indexOf(ns) !== 0) continue;
+          var name = key.slice(ns.length);
+          if (name === 'config') continue;
+          var val = M.storage.get(name, null);
+          if (val === null) continue;
+          if (name.indexOf('ach:') === 0 || statNames[name]) stats[name] = val;
+          else saves[name] = val;
+        }
+        if (scope === 'saves' || scope === 'all') pkg.saves = saves;
+        if (scope === 'all') pkg.stats = stats;
+      }
+      var fname = scope === 'all' ? 'moyu-full-backup.json' : scope === 'saves' ? 'moyu-config-saves.json' : 'moyu-config.json';
+      M.util.download(fname, JSON.stringify(pkg, null, 2));
+      M.util.toast('已导出：' + (scope === 'all' ? '完整备份' : scope === 'saves' ? '配置 + 存档' : '仅外观配置'));
     });
     bind('set-import', 'click', function () {
       var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
@@ -401,9 +430,21 @@
         reader.onload = function () {
           try {
             var obj = JSON.parse(reader.result);
-            Object.assign(M.store, obj); M.save();
+            var msg = '配置已导入';
+            if (obj && obj.format === 'office-moyu-panel' && obj.config) {
+              Object.assign(M.store, obj.config);
+              if (obj.saves) Object.keys(obj.saves).forEach(function (k) { M.storage.set(k, obj.saves[k]); });
+              if (obj.stats) Object.keys(obj.stats).forEach(function (k) { M.storage.set(k, obj.stats[k]); });
+              var parts = ['配置'];
+              if (obj.saves) parts.push('存档');
+              if (obj.stats) parts.push('成就统计');
+              msg = '已导入：' + parts.join(' + ');
+            } else {
+              Object.assign(M.store, obj); // 兼容早期纯配置 JSON
+            }
+            M.save();
             applyTheme(); applyPanelStyle();
-            M.mountMask(M.store.mask); openSettings(); updateToday(); M.util.toast('配置已导入');
+            M.mountMask(M.store.mask); openSettings(); updateToday(); M.util.toast(msg);
           } catch (err) { M.util.toast('文件格式不正确'); }
         };
         reader.readAsText(f);
